@@ -153,6 +153,8 @@
         !lessons.find(l => l.id === a.lessonId).questionIds.every((id, i) => a.ids[i] === id) || a.ids.length !== 5)) return false;
       if (a.theoryFor !== undefined && a.theoryFor !== null && !lessonIds?.has(a.theoryFor)) return false;
       if (a.showTheory !== undefined && typeof a.showTheory !== 'boolean') return false;
+      if (a.practiceFor !== undefined && (a.mode !== 'review' || !lessonIds?.has(a.practiceFor) ||
+        !a.ids.every(id => questions.some(q => q.id === id && q.extra === true && q.lessonId === a.practiceFor)))) return false;
     }
     return true;
   }

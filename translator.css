@@ -1,0 +1,20 @@
+.word-token{display:inline;margin:0;padding:0;border:0;border-radius:2px;background:none;color:inherit;font:inherit;line-height:inherit;letter-spacing:inherit;text-transform:none;text-align:inherit;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:var(--muted);text-underline-offset:3px;cursor:help;touch-action:manipulation;overflow-wrap:inherit;white-space:normal}
+.word-token:hover,.word-token[aria-expanded=true]{color:var(--blue);background:var(--blue-soft)}
+.word-token:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.word-popup[hidden]{display:none}
+.word-popup{position:fixed;z-index:1100;box-sizing:border-box;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 12px 40px #0003;overflow:auto;overscroll-behavior:contain;font-size:15px;line-height:1.55}
+.word-popup-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.word-popup-top strong{overflow-wrap:anywhere;font-size:19px}
+.word-close{flex:none;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:24px;cursor:pointer}
+.word-popup p{margin:8px 0;overflow-wrap:anywhere}
+.word-popup .word-note,.word-source{font-size:12px;color:var(--muted)}
+.word-source{display:inline-block;padding:6px 0;color:var(--blue)}
+.word-help{margin:16px 0;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:13px;color:var(--muted)}
+.word-bank{margin:16px 0;font-size:14px}
+.word-bank summary{cursor:pointer;color:var(--blue);padding:10px 0}
+.word-bank-list{display:flex;flex-wrap:wrap;gap:6px 12px;padding:12px;border:1px solid var(--line);border-radius:12px;line-height:2}
+.word-bank-list .word-token{min-height:36px;padding:3px}
+.practice-lesson{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
+.lesson-list .practice-lesson .list-row{border:0;border-radius:0;width:100%}
+.practice-lesson .practice-button{border-radius:0;border-top:1px solid var(--line);font-size:13px}
+.lesson-actions .practice-button{margin-bottom:8px}

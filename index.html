@@ -13,6 +13,7 @@
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="stylesheet" href="./oduvan.css">
+  <link rel="stylesheet" href="./translator.css">
   <title>English Path — английский в своём ритме</title>
   <style>
     :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--bg:#f5f7fb;--card:#fff;--ink:#17243c;--muted:#637087;--line:#e7ebf2;--blue:#2b5ed9;--blue-soft:#edf2ff;--green:#10745d;--green-soft:#e5f6ef;--orange:#99551a;--orange-soft:#fff1df;--violet:#764dbd;--violet-soft:#f1ebff;--red:#b53c4b;--shadow:0 6px 26px #233c6110;--radius:24px;color-scheme:light}
@@ -30,7 +31,10 @@
   <script src="./grammar.js" defer></script>
   <script src="./course-skills.js" defer></script>
   <script src="./course.js" defer></script>
+  <script src="./practice.js" defer></script>
   <script src="./oduvan.js" defer></script>
+  <script src="./dictionary.js" defer></script>
+  <script src="./translator.js" defer></script>
 </head>
 <body>
   <div id="storage-banner" class="banner" role="alert" hidden>Не удалось сохранить данные. Экспортируйте профиль и освободите место в Safari.</div>
@@ -45,12 +49,13 @@
   <script>
   window.addEventListener('DOMContentLoaded', () => {
     'use strict';
-    if (!window.EnglishCore || !window.EnglishCourse) {
+    if (!window.EnglishCore || !window.EnglishCourse || !window.EnglishPractice) {
       document.getElementById('app').innerHTML = '<main class="app-shell"><h1>Не удалось загрузить приложение</h1><p>Обновите страницу с интернетом. При самостоятельном размещении загрузите все файлы курса из репозитория.</p></main>'; return;
     }
     const C = EnglishCore, { questions: Q, lessons: L, BLOCKS: B } = EnglishCourse, LEVELS = C.LEVELS;
+    const PQ=EnglishPractice.questions.map(q=>q.type==='listen'&&!('speechSynthesis' in window)?{...q,type:'input',prompt:q.recallPrompt}:q),AQ=[...Q,...PQ];
     const KEY = 'english-path-v1', $ = id => document.getElementById(id);
-    const byId = Object.fromEntries(Q.map(q => [q.id, q]));
+    const byId = Object.fromEntries(AQ.map(q => [q.id, q]));
     const lessonById = Object.fromEntries(L.map(l => [l.id, l]));
     const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const paths = {
@@ -85,7 +90,7 @@
     const counted = (value, forms) => `${value} ${forms[value%100>=11&&value%100<=14?2:value%10===1?0:value%10>=2&&value%10<=4?1:2]}`;
     const dateTime = time => new Date(time).toLocaleString('ru-RU', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     let storageOK = true, state = C.blank(), damagedSave = false;
-    try { const raw = localStorage.getItem(KEY); if (raw) { try { const parsed = JSON.parse(raw); if (C.validateState(parsed,Q,L)) state = C.migrate(parsed); else damagedSave = true; } catch (_) { damagedSave = true; } } }
+    try { const raw = localStorage.getItem(KEY); if (raw) { try { const parsed = JSON.parse(raw); if (C.validateState(parsed,AQ,L)) state = C.migrate(parsed); else damagedSave = true; } catch (_) { damagedSave = true; } } }
     catch (_) { storageOK = false; }
     // Never silently overwrite a corrupt or newer save. Export/reset is still available.
     if (damagedSave) { storageOK = false; $('storage-banner').textContent = 'Сохранение имеет неизвестный формат. Оно не перезаписывается. Экспортируйте исходные данные в профиле перед сбросом.'; }
@@ -96,7 +101,7 @@
       catch (_) { storageOK = false; $('storage-banner').hidden = false; }
     }
     let view = 'home', detail = null, levelFilter = state.level || 'A1', toastTimer, activeRecognition = null, speechTimer;
-    let installedPrompt = null, registration = null, confirmAction = null, finished = null, oduvan = null;
+    let installedPrompt = null, registration = null, confirmAction = null, finished = null, oduvan = null, translator = null;
     const media = matchMedia('(prefers-color-scheme: dark)');
     function applyTheme() {
       const theme = state.theme === 'system' ? (media.matches ? 'dark' : 'light') : state.theme;
@@ -114,14 +119,14 @@
       const a=[...array]; for(let i=a.length-1;i>0;i--) { h=(Math.imul(h,1664525)+1013904223)>>>0; const j=h%(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a;
     }
     const available = q => LEVELS.indexOf(q.level) <= LEVELS.indexOf(state.level || 'A1');
-    const learned = () => C.learnedQuestions(Q,L,state);
+    const learned = () => C.learnedQuestions(AQ,L,state).filter(q=>!q.extra||state.records[q.id]);
     const done = l => !!state.lessons[l.id]?.completedAt;
     const nextLesson = (level=state.level||'A1', id=null) => L.find(l=>l.level===level&&(!id||l.block===id)&&!done(l)) || L.find(l=>l.level===level&&(!id||l.block===id));
     const due = () => learned().filter(q => state.records[q.id]?.due <= Date.now()).sort((a,b) => state.records[a.id].due-state.records[b.id].due);
     const weak = () => learned().filter(q => state.records[q.id]?.weak);
     const levelQs = level => Q.filter(q => q.level === level);
     const pct = qs => C.progress(qs,state.records);
-    const solved = () => Object.values(state.records).filter(r => r.credit>0).length;
+    const solved = () => Q.filter(q => state.records[q.id]?.credit>0).length;
     const examPassed = level => (state.exams[level]?.best ?? state.exams[level]?.score ?? 0) >= 80;
     function weakness() { return B.map(b => ({...b, weight:Q.filter(q=>q.block===b.id).reduce((sum,q)=>sum+(state.records[q.id]?.helped||0)+(state.records[q.id]?.errors||0)*2,0), weak:weak().filter(q=>q.block===b.id).length})).filter(b=>b.weight>0).sort((a,b)=>b.weak-a.weak || b.weight-a.weight); }
     function stats() { const h=state.history.filter(a=>a.mode!=='placement'); return { total:h.length, clean:h.filter(a=>a.correct&&!a.hints).length, hints:h.filter(a=>a.hints>0).length, failed:h.filter(a=>!a.correct).length, reviews:Object.values(state.records).reduce((s,r)=>s+r.reviews,0) }; }
@@ -188,10 +193,33 @@
     }
     function render(scroll=true) {
       stopVoice();
+      translator?.close();
       oduvan?.sync(view==='session'&&state.session&&!['exam','placement'].includes(state.session.mode)?current()?.lessonId:null);
       if(view==='session'&&state.session) $('app').innerHTML=sessionView();
       else if(view==='finished'&&finished) $('app').innerHTML=`<main class="session-shell screen">${finishedView()}</main>`;
       else { if(view==='session'||view==='finished') view='home'; const body=view==='learn'?learn():view==='review'?review():view==='profile'?profile():view==='history'?historyView():home(); $('app').innerHTML=`<div class="app-shell">${header()}<main class="screen" id="main">${body}</main></div>${nav()}`; }
+      if(view==='finished'&&finished?.lessonId){
+        const actions=$('app').querySelector('.lesson-actions');actions?.insertAdjacentHTML('afterbegin',practiceButton(lessonById[finished.lessonId]));
+      }
+      if(view==='learn'&&detail){
+        for(const button of $('app').querySelectorAll('.lesson-list [data-action="open-lesson"]')){
+          const wrap=document.createElement('div');wrap.className='practice-lesson';button.replaceWith(wrap);wrap.append(button);wrap.insertAdjacentHTML('beforeend',practiceButton(lessonById[button.dataset.value]));
+        }
+      }
+      if(view==='home'){
+        const hero=$('app').querySelector('.hero p');if(hero)hero.textContent='Короткая теория → примеры и типичные ошибки → 5 основных заданий. Затем ещё 10 упражнений по желанию — в каждом уроке.';
+      }
+      if(view==='session'&&state.session?.practiceFor){const title=$('app').querySelector('.session-top strong');if(title)title.textContent='Дополнительная практика';}
+      if(translator&&EnglishTranslator.allowed(state.session?.mode)){
+        const main=$('app').querySelector('main');
+        if(view==='session'&&state.session){
+          main.querySelector('.answer-area')?.insertAdjacentHTML('afterend',wordBank(current()));
+          const note=document.createElement('p');note.className='word-help';note.id='word-help';
+          note.textContent=EnglishTranslator.isHint(state.session,needsTheory(state.session,current()))?'Наведите мышь или нажмите на подчёркнутое английское слово — появится перевод. Во время ответа это подсказка: максимум 50%.':'Наведите мышь или нажмите на подчёркнутое английское слово — появится перевод. Сейчас это не снижает оценку.';
+          const heading=main.querySelector('h1');heading?.after(note);
+        }
+        translator.annotate(main);
+      }
       if(scroll) window.scrollTo({top:0,behavior:'instant'});
       document.title=view==='session'?'Занятие · English Path':'English Path — английский в своём ритме';
     }
@@ -202,8 +230,8 @@
     function placementPool(level, excluded=[]) {
       return shuffle(EnglishContent.questions.filter(q=>q.level===level&&!excluded.includes(q.id)&&!['speak','listen'].includes(q.type)&&q.block!=='culture').map(q=>byId[q.id]));
     }
-    function start(mode, list, level, lessonId) {
-      const run=()=>{if(!list.length){toast('Сначала завершите урок: теория и пять заданий.');return;}state.session=freshSession(mode,list,level);if(lessonId)state.session.lessonId=lessonId;if(!state.level&&mode!=='placement')state.level=level||'A1';save();view='session';finished=null;render();};
+    function start(mode, list, level, lessonId, practiceFor) {
+      const run=()=>{if(!list.length){toast('Сначала завершите урок: теория и пять заданий.');return;}state.session=freshSession(mode,list,level);if(lessonId)state.session.lessonId=lessonId;if(practiceFor)state.session.practiceFor=practiceFor;if(!state.level&&mode!=='placement')state.level=level||'A1';save();view='session';finished=null;render();};
       if(state.session) confirm('Начать новое занятие?', 'Незавершённая очередь будет заменена. Уже проверенные ответы и прогресс сохранятся.', run); else run();
     }
     function startPlacement() {
@@ -213,6 +241,14 @@
     function openLesson(id) {
       const lesson=lessonById[id];if(!lesson)return;
       start('lesson',lesson.questionIds.map(id=>byId[id]),lesson.level,id);
+    }
+    function practiceButton(lesson){
+      if(!lesson||!EnglishPractice.byLesson[lesson.id]?.length)return '';
+      return `<button class="btn secondary full practice-button" data-action="extra-practice" data-value="${esc(lesson.id)}" ${done(lesson)?'':'disabled'}>Ещё 10 заданий по этой теме${done(lesson)?'':' · после урока'}</button>`;
+    }
+    function extraPractice(id){
+      const lesson=lessonById[id];if(!lesson||!done(lesson)){toast('Сначала завершите пять основных заданий урока.');return;}
+      start('review',shuffle(EnglishPractice.select(id,state.records).map(q=>byId[q.id])),lesson.level,undefined,id);
     }
     function dailyList() {
       const list=[], seen=new Set(), add=(qs,limit)=>{let c=0;for(const q of qs){if(!seen.has(q.id)&&c<limit){seen.add(q.id);list.push(q);c++;}}};
@@ -226,7 +262,7 @@
       const counts={grammar:3,vocabulary:3,sentences:2,listening:2,reading:2,writing:2,dialogue:2,culture:2};
       // No speech synthesis? Replace two dictations with reading/grammar, not a silent broken question.
       if(!('speechSynthesis' in window)){counts.listening=0;counts.reading++;counts.grammar++;}
-      for(const [b,count] of Object.entries(counts)) list.push(...shuffle(learned().filter(q=>q.level===level&&q.block===b)).slice(0,count));
+       for(const [b,count] of Object.entries(counts)) list.push(...shuffle(learned().filter(q=>!q.extra&&q.level===level&&q.block===b)).slice(0,count));
       confirm(`Экзамен ${level}`, '18 заданий без подсказок. Для перехода нужно минимум 15 верных ответов (80%). Ответы и очередь сохраняются при закрытии. Произношение проверяется только в практике.',()=>start('exam',shuffle(list),level));
     }
     function current() {return byId[state.session.ids[state.session.index]];}
@@ -269,6 +305,12 @@
     }
     function partial(answer) { const a=answer.split(' '); return a.length>1?a.slice(0,Math.max(1,Math.floor(a.length/3))).join(' '):answer.slice(0,Math.max(1,Math.ceil(answer.length/3))); }
     function hasAnswer(s,q) {return q.type==='choice'?s.choice!==null:q.type==='order'?s.tokens.length===q.answer.split(' ').length:!!s.answer.trim();}
+    function wordBank(q) {
+      if(!window.EnglishTranslator)return '';
+      const source=q.type==='choice'?optionList(q):q.type==='order'?wordList(q).map(w=>w.word):[];
+      const words=[...new Map(source.flatMap(text=>EnglishTranslator.tokens(text)).map(t=>[EnglishTranslator.normalize(t.word),t.word])).values()];
+      return words.length?`<details class="word-bank"><summary>Перевести слова из вариантов / карточек</summary><p class="small muted">Нажмите на слово ниже. Это не выбирает ответ и не меняет порядок карточек.</p><div class="word-bank-list">${words.map(esc).join(' · ')}</div></details>`:'';
+    }
     function resultView(q,s) {
       const r=s.result, test=['exam','placement'].includes(s.mode);
       const lesson=lessonById[q.lessonId],difference=!r.correct?C.answerDifference(q,r.answer):null;
@@ -312,6 +354,7 @@
       const s=state.session;if(!s)return;
       const total=s.mode==='placement'?s.adaptive.answered:s.ids.length,score=Math.round(s.correct/total*100);
       finished={mode:s.mode,total,correct:s.correct,score,level:s.level,passed:score>=80};
+      if(s.practiceFor){finished.practiceFor=s.practiceFor;finished.weakIds=s.ids.filter(id=>state.records[id]?.weak);}
       if(s.lessonId){const lesson=lessonById[s.lessonId];C.finishLesson(state,lesson);finished.lessonId=lesson.id;finished.weakIds=s.ids.filter(id=>state.records[id]?.weak);}
       if(s.mode==='placement') {state.level=s.adaptive.result||LEVELS[Math.min(5,s.adaptive.level)];state.placement={level:state.level,at:Date.now()};levelFilter=state.level;finished.level=state.level;}
       if(s.mode==='exam') {
@@ -322,6 +365,10 @@
     }
     function finishedView() {
       const f=finished, placement=f.mode==='placement', exam=f.mode==='exam';
+      if(f.practiceFor){
+        const l=lessonById[f.practiceFor],bank=EnglishPractice.byLesson[l.id],mastered=bank.filter(q=>state.records[q.id]?.credit===1).length;
+        return `<section class="card score-card"><span class="eyebrow muted">ДОПОЛНИТЕЛЬНАЯ ПРАКТИКА</span><div class="score-circle" style="margin-top:25px">${f.score}%</div><h1>${esc(l.title)}</h1><p>Верно ${f.correct} из ${f.total}. В дополнительном банке темы закреплено без помощи: ${mastered} из ${bank.length}. Это практика знакомых примеров, а не новый обязательный урок.</p><p class="small muted">Основные пять заданий и их прогресс не сбрасываются. В следующем подходе сначала получаете ещё не решённые задания, затем слабые и самые давние.</p><div class="lesson-actions">${practiceButton(l)}${f.weakIds.length?'<button class="btn full" data-action="retry-errors">Разобрать ошибки этого подхода</button>':''}<button class="btn ghost full" data-action="block" data-value="${l.block}" data-level="${l.level}">К урокам раздела</button><button class="btn ghost full" data-action="nav" data-value="home">На главную</button></div></section>`;
+      }
       if(f.lessonId){
         const l=lessonById[f.lessonId],next=L.find(x=>x.level===l.level&&x.block===l.block&&!done(x));
         return `<section class="card score-card"><span class="eyebrow muted">ТЕОРИЯ И ПЯТЬ ЗАДАНИЙ ЗАВЕРШЕНЫ</span><div class="score-circle" style="margin-top:25px">${f.score}%</div><h1>${esc(l.title)}</h1><p>Верно ${f.correct} из 5. Прогресс урока с учётом подсказок: ${pct(l.questionIds.map(id=>byId[id]))}%. Урок пройден и теперь доступен в тестах по знакомому материалу. «Пройден» означает, что вы разобрали теорию и ответили на все задания, а не обязательно освоили всё без ошибок.</p>${f.weakIds.length?`<p class="info">Нужно закрепить: ${counted(f.weakIds.length,['задание','задания','заданий'])} после ошибок или помощи. Можно повторить сейчас или вернуться по расписанию.</p><button class="btn full" data-action="retry-errors">Разобрать и перерешать слабые места</button>`:'<p>Все пять заданий выполнены без подсказок. Дальше — повторение по расписанию.</p>'}<div class="lesson-actions">${next?`<button class="btn ${f.weakIds.length?'secondary':''} full" data-action="open-lesson" data-value="${next.id}">Следующий урок в разделе ${icon('arrow')}</button>`:''}<button class="btn ghost full" data-action="open-lesson" data-value="${l.id}">Перечитать и пройти урок заново</button><button class="btn ghost full" data-action="nav" data-value="review">Тест по пройденному</button><button class="btn ghost full" data-action="block" data-value="${l.block}" data-level="${l.level}">К урокам раздела</button></div></section>`;
@@ -359,7 +406,7 @@
     function audioFallback() {
       const s=state.session;if(!s||s.result)return;
       if(['exam','placement'].includes(s.mode)) {
-        const q=current(),pool=s.mode==='exam'?learned():Q,replace=shuffle(pool.filter(x=>x.level===q.level&&['grammar','reading'].includes(x.block)&&!s.ids.includes(x.id)))[0];
+         const q=current(),pool=s.mode==='exam'?learned().filter(q=>!q.extra):Q,replace=shuffle(pool.filter(x=>x.level===q.level&&['grammar','reading'].includes(x.block)&&!s.ids.includes(x.id)))[0];
         if(replace){s.ids[s.index]=replace.id;s.answer='';s.choice=null;s.tokens=[];s.hints=0;save();render();toast('Аудиозадание заменено равноуровневым текстовым.');}return;
       }
       s.hints=3;save();render(false);toast('Показан текст. Задание будет засчитано максимум на 50%.');
@@ -373,7 +420,7 @@
     $('import-file').onchange=async e=>{
       const file=e.target.files[0];e.target.value='';if(!file)return;
       if(file.size>15*1024*1024){toast('Файл слишком большой (максимум 15 МБ).');return;}
-      try{const parsed=JSON.parse(await file.text());if(!C.validateState(parsed,Q,L))throw new Error('schema');
+      try{const parsed=JSON.parse(await file.text());if(!C.validateState(parsed,AQ,L))throw new Error('schema');
         confirm('Восстановить профиль?', 'Текущие данные будут заменены импортированными. Сначала экспортируйте текущий профиль, если он вам нужен.',()=>{stopVoice();damagedSave=false;state=C.migrate(parsed);save();applyTheme();levelFilter=state.level||'A1';detail=null;view='profile';render();toast('Профиль восстановлен.');});
       }catch(_){toast('Не удалось прочитать профиль. Нужен JSON-файл English Path версии 1.');}
     };
@@ -397,6 +444,7 @@
        if(action==='lesson'){openLesson(nextLesson(levelFilter,value)?.id);return;}
        if(action==='open-lesson'){openLesson(value);return;}
        if(action==='new-lesson'){openLesson(nextLesson()?.id);return;}
+       if(action==='extra-practice'){extraPractice(value);return;}
        if(action==='single'){const q=byId[value];if(done(lessonById[q.lessonId]))start('review',[q],q.level);else openLesson(q.lessonId);return;}
        if(action==='daily'){if(learned().length)start('daily',dailyList());else openLesson(nextLesson()?.id);return;}
        if(action==='learned-test'){start('review',shuffle(learned()).slice(0,12));return;}
@@ -455,6 +503,15 @@
     if(window.EnglishOduvan)oduvan=EnglishOduvan.mount({root:$('oduvan-root'),getState:()=>state,save,
       endpoint:'https://oduvan-assistant.dambldor972005.workers.dev',
       confirmClear:action=>confirm('Удалить переписку этого урока?', 'Сообщения и черновик будут удалены только для текущей темы. Учебный прогресс сохранится.',action)});
+    if(window.EnglishTranslator)translator=EnglishTranslator.mount({enabled:()=>EnglishTranslator.allowed(state.session?.mode),onLookup:()=>{
+      const s=view==='session'?state.session:null;
+      if(EnglishTranslator.isHint(s,s?needsTheory(s,current()):false)){
+        s.hints=Math.max(1,s.hints);save();
+        if($('word-help'))$('word-help').textContent='Перевод использован как подсказка: за верный ответ максимум 50%. Ответ сохранён.';
+        return 'Подсказка учтена: максимум 50% за этот ответ.';
+      }
+      return 'Перевод сейчас не снижает оценку. Работает офлайн, без ИИ.';
+    }});
     render();
   });
   </script>
