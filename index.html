@@ -194,7 +194,8 @@
     function render(scroll=true) {
       stopVoice();
       translator?.close();
-      oduvan?.sync(view==='session'&&state.session&&!['exam','placement'].includes(state.session.mode)?current()?.lessonId:null);
+      const test=['exam','placement'].includes(state.session?.mode);
+      oduvan?.sync(test?null:view==='session'&&state.session?current()?.lessonId:EnglishOduvan.GENERAL_CHAT_ID);
       if(view==='session'&&state.session) $('app').innerHTML=sessionView();
       else if(view==='finished'&&finished) $('app').innerHTML=`<main class="session-shell screen">${finishedView()}</main>`;
       else { if(view==='session'||view==='finished') view='home'; const body=view==='learn'?learn():view==='review'?review():view==='profile'?profile():view==='history'?historyView():home(); $('app').innerHTML=`<div class="app-shell">${header()}<main class="screen" id="main">${body}</main></div>${nav()}`; }
@@ -218,6 +219,8 @@
           note.textContent=EnglishTranslator.isHint(state.session,needsTheory(state.session,current()))?'Наведите мышь или нажмите на подчёркнутое английское слово — появится перевод. Во время ответа это подсказка: максимум 50%.':'Наведите мышь или нажмите на подчёркнутое английское слово — появится перевод. Сейчас это не снижает оценку.';
           const heading=main.querySelector('h1');heading?.after(note);
         }
+        // Only educational text is translatable, never names, initials or interface labels.
+        for(const node of main.querySelectorAll('.lesson-theory,.question>h1,.question>p.small,.passage,.hint-box,.result,.word-bank-list,.session-shell>article>h1,.history-answer,.list article details p'))node.setAttribute('data-translate','');
         translator.annotate(main);
       }
       if(scroll) window.scrollTo({top:0,behavior:'instant'});
@@ -275,7 +278,7 @@
       return `<aside class="oduvan-entry"><span class="oduvan-flower" aria-hidden="true">✺</span><div class="grow"><h2>Что-то осталось непонятным?</h2><p>Одуван объяснит проще и покажет примеры с переводом.</p><button class="btn secondary" data-action="oduvan" data-value="${esc(l.id)}">${icon('chat')} Спросить Одувана${helped?' · подсказка':''}</button></div></aside>`;
     }
     function theoryContent(l) {
-      return `<div class="lesson-theory">${oduvanEntry(l)}<section><h2>Что это и как переводится</h2><p>${esc(l.rule)}</p></section><section><h2>Когда и с чем использовать</h2><p>${esc(l.use)}</p></section><section><h2>Схема</h2><p class="lesson-pattern">${esc(l.pattern)}</p></section><section><h2>Примеры с переводом</h2><div class="stack">${l.examples.map(e=>`<div class="lesson-example"><p lang="en"><strong>${esc(e.en)}</strong></p><p class="small">${esc(e.ru)}</p></div>`).join('')}</div></section><section class="lesson-warning"><h2>Когда не подходит и где ошибаются</h2><p>${esc(l.avoid)}</p></section>${l.text?`<section><h2>Текст для внимательного чтения</h2><p class="passage" lang="en">${esc(l.text)}</p><p class="small muted">Далее будут вопросы только об этом тексте. Он останется доступен в заданиях.</p></section>`:''}</div>`;
+      return `<div class="lesson-theory" data-translate>${oduvanEntry(l)}<section><h2>Что это и как переводится</h2><p>${esc(l.rule)}</p></section><section><h2>Когда и с чем использовать</h2><p>${esc(l.use)}</p></section><section><h2>Схема</h2><p class="lesson-pattern">${esc(l.pattern)}</p></section><section><h2>Примеры с переводом</h2><div class="stack">${l.examples.map(e=>`<div class="lesson-example"><p lang="en"><strong>${esc(e.en)}</strong></p><p class="small">${esc(e.ru)}</p></div>`).join('')}</div></section><section class="lesson-warning"><h2>Когда не подходит и где ошибаются</h2><p>${esc(l.avoid)}</p></section>${l.text?`<section><h2>Текст для внимательного чтения</h2><p class="passage" lang="en">${esc(l.text)}</p><p class="small muted">Далее будут вопросы только об этом тексте. Он останется доступен в заданиях.</p></section>`:''}</div>`;
     }
     function needsTheory(s,q) {
       if(['placement','exam'].includes(s.mode)||s.result)return false;
@@ -308,7 +311,7 @@
     function wordBank(q) {
       if(!window.EnglishTranslator)return '';
       const source=q.type==='choice'?optionList(q):q.type==='order'?wordList(q).map(w=>w.word):[];
-      const words=[...new Map(source.flatMap(text=>EnglishTranslator.tokens(text)).map(t=>[EnglishTranslator.normalize(t.word),t.word])).values()];
+      const words=[...new Map(source.flatMap(text=>EnglishTranslator.tokens(text)).filter(t=>EnglishTranslator.isWord(t.word)).map(t=>[EnglishTranslator.normalize(t.word),t.word])).values()];
       return words.length?`<details class="word-bank"><summary>Перевести слова из вариантов / карточек</summary><p class="small muted">Нажмите на слово ниже. Это не выбирает ответ и не меняет порядок карточек.</p><div class="word-bank-list">${words.map(esc).join(' · ')}</div></details>`:'';
     }
     function resultView(q,s) {
@@ -502,7 +505,7 @@
     if(location.protocol==='file:')toast('Для установки и офлайн-режима нужен HTTPS или localhost. См. README.');
     if(window.EnglishOduvan)oduvan=EnglishOduvan.mount({root:$('oduvan-root'),getState:()=>state,save,
       endpoint:'https://oduvan-assistant.dambldor972005.workers.dev',
-      confirmClear:action=>confirm('Удалить переписку этого урока?', 'Сообщения и черновик будут удалены только для текущей темы. Учебный прогресс сохранится.',action)});
+       confirmClear:action=>confirm('Удалить эту переписку?', 'Сообщения и черновик будут удалены только из открытого чата. Другие чаты и учебный прогресс сохранятся.',action)});
     if(window.EnglishTranslator)translator=EnglishTranslator.mount({enabled:()=>EnglishTranslator.allowed(state.session?.mode),onLookup:()=>{
       const s=view==='session'?state.session:null;
       if(EnglishTranslator.isHint(s,s?needsTheory(s,current()):false)){

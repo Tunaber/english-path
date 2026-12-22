@@ -97,9 +97,9 @@
     const lessonIds = lessons ? new Set(lessons.map(l => l.id)) : null;
     if (s.assistantConsent !== undefined && typeof s.assistantConsent !== 'boolean') return false;
     if (s.chats !== undefined) {
-      if (!s.chats || typeof s.chats !== 'object' || Array.isArray(s.chats) || Object.keys(s.chats).length > 216) return false;
+      if (!s.chats || typeof s.chats !== 'object' || Array.isArray(s.chats) || Object.keys(s.chats).length > 217) return false;
       for (const [id, chat] of Object.entries(s.chats)) {
-        if ((lessonIds && !lessonIds.has(id)) || !chat || typeof chat.draft !== 'string' || chat.draft.length > 1500 ||
+        if ((id !== 'oduvan-general' && lessonIds && !lessonIds.has(id)) || !chat || typeof chat.draft !== 'string' || chat.draft.length > 1500 ||
           !Array.isArray(chat.messages) || chat.messages.length > 20 || !chat.messages.every(m => m &&
             ['user', 'assistant'].includes(m.role) && typeof m.content === 'string' && m.content.length > 0 &&
             m.content.length <= 6000 && Number.isFinite(m.at) && m.at > 0)) return false;

@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'english-path-v2-lessons-translations-practice-3';
+const CACHE = 'english-path-v2-lessons-general-chat-scoped-translations-2';
 const FILES = ['./', './index.html', './content.js', './core.js', './grammar.js', './course-skills.js', './course.js', './practice.js', './oduvan.js', './oduvan.css', './dictionary.js', './translator.js', './translator.css', './dictionary-LICENSE.html', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', event => {

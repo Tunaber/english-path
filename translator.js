@@ -19,6 +19,8 @@
     return {word:key,lemma:null,translation:'Этого слова пока нет во встроенном словаре. Посмотрите перевод всего примера в уроке.',found:false};
   }
   const allowed=mode=>!['placement','exam'].includes(mode);
+  // Keep the English words "a" and "I", not arbitrary initials or formula letters.
+  const isWord=word=>word.length>1||/^[aAiI]$/.test(word);
   const isHint=(session,theory=false)=>!!session&&allowed(session.mode)&&!session.result&&!theory;
   function mount({enabled,onLookup}){
     const popup=document.createElement('aside');popup.id='word-translation';popup.className='word-popup';popup.hidden=true;
@@ -57,11 +59,12 @@
     }
     function annotate(container){
       if(!container||!enabled())return;
-      const skip='button,a,input,textarea,select,option,svg,script,style,code,pre,summary,[contenteditable],.word-token,.letter,.oduvan-entry,.footer-note';
-      const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT,{acceptNode:node=>node.parentElement.closest(skip)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+      const scope='[data-translate],.oduvan-text';
+      const skip='button,a,input,textarea,select,option,svg,script,style,code,pre,summary,[contenteditable],[aria-hidden="true"],[data-no-translate],.word-token,.letter,.avatar,.brand,.pill,.eyebrow,.oduvan-author,.oduvan-entry,.footer-note';
+      const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT,{acceptNode:node=>!node.parentElement.closest(scope)||node.parentElement.closest(skip)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
       const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
       for(const node of nodes){
-        const text=node.data,parts=tokens(text);if(!parts.length)continue;
+        const text=node.data,parts=tokens(text).filter(t=>isWord(t.word));if(!parts.length)continue;
         const fragment=document.createDocumentFragment();let offset=0;
         for(const {word,index} of parts){
           fragment.append(document.createTextNode(text.slice(offset,index)));
@@ -103,6 +106,6 @@
     const chat=document.getElementById('oduvan-root');if(chat)observer.observe(chat,{childList:true,subtree:true});
     return {close,annotate};
   }
-  const api={normalize,tokens,lookup,allowed,isHint,mount};
+  const api={normalize,tokens,lookup,allowed,isWord,isHint,mount};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.EnglishTranslator=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

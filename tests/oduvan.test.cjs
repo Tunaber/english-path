@@ -23,6 +23,40 @@ test('Chat history, unfinished question and consent round-trip in the existing p
   const restored=C.migrate(JSON.parse(JSON.stringify(state)));
   assert.ok(C.validateState(restored,Q,L));assert.deepEqual(restored.chats,state.chats);assert.equal(restored.assistantConsent,true);
 });
+test('The general chat has separate saved messages and draft without replacing lesson history or a session',()=>{
+  const state=C.blank();state.level='B1';
+  state.session={mode:'lesson',ids:L[0].questionIds,index:0,correct:0,hints:1,answer:'I am',choice:null,tokens:[],result:null,level:'A1',started:1000,adaptive:null,lessonId:L[0].id,theoryFor:L[0].id};
+  state.chats[L[0].id]={draft:'Вопрос по уроку',messages:[{role:'user',content:'Что значит be?',at:1000}]};
+  state.chats[O.GENERAL_CHAT_ID]={draft:'Мой день',messages:[{role:'user',content:'Давай поговорим',at:2000},{role:'assistant',content:'What did you do today?',at:3000}]};
+  const saved=JSON.parse(JSON.stringify(state)),restored=C.migrate(saved);
+  assert.ok(C.validateState(restored,Q,L));assert.deepEqual(restored.chats,state.chats);assert.deepEqual(restored.session,state.session);assert.equal(restored.version,1);
+  delete restored.chats[O.GENERAL_CHAT_ID];assert.deepEqual(restored.chats[L[0].id],state.chats[L[0].id]);
+});
+test('All 216 lesson chats plus the general chat fit the same profile',()=>{
+  const state=C.blank();for(const l of L)state.chats[l.id]={draft:l.title,messages:[]};
+  state.chats[O.GENERAL_CHAT_ID]={draft:'Общий черновик',messages:[]};
+  assert.ok(C.validateState(state,Q,L));
+  state.chats['another-general']={draft:'',messages:[]};assert.equal(C.validateState(state,Q,L),false);
+});
+test('General conversation works with the existing Worker contract and sends no lesson or exercise answers',async()=>{
+  const w=await worker();
+  for(const level of [null,'A1','B1','C2']){
+    const context=O.generalContext(level),p=O.payload(context,[{role:'user',content:'Давай поговорим о путешествиях'}]);
+    assert.ok(w.validBody(p));assert.equal(context.id,O.GENERAL_CHAT_ID);assert.equal(p.lesson.level,level||'A1');
+    assert.deepEqual(p.lesson.examples,[]);assert.ok(p.lesson.rule.includes('без привязки'));assert.equal(p.lesson.questionIds,undefined);
+    let captured;
+    const response=await w.default.fetch(req(p),{AI:{async run(model,input){captured=input;return {response:'Where would you like to travel?'};}}});
+    assert.equal(response.status,200);assert.equal((await response.json()).answer,'Where would you like to travel?');
+    assert.ok(captured.messages[1].content.includes(context.title));assert.ok(!captured.messages[1].content.includes(L[0].rule));
+  }
+});
+test('General chat launcher is fixed, circular, separate from lesson entry, and kept above mobile navigation',()=>{
+  const root=path.join(__dirname,'..'),css=fs.readFileSync(path.join(root,'oduvan.css'),'utf8'),js=fs.readFileSync(path.join(root,'oduvan.js'),'utf8'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.ok(css.includes('.oduvan-launcher{position:fixed'));assert.ok(css.includes('border-radius:50%'));
+  assert.ok(css.includes('bottom:calc(84px + env(safe-area-inset-bottom))'));assert.ok(js.includes('aria-label="Открыть общий чат с Одуваном"'));
+  assert.ok(css.includes('.oduvan-panel.oduvan-general,.oduvan-panel.oduvan-needs-consent'));
+  assert.ok(html.includes('oduvan?.sync(test?null:'));assert.ok(js.includes("contextId===GENERAL_CHAT_ID"));
+});
 test('Malformed chat imports are rejected while empty legacy profiles still work',()=>{
   for(const entry of [null,7,{draft:7,messages:[]},{draft:'x'.repeat(1501),messages:[]},{draft:'',messages:[{role:'system',content:'x',at:1000}]},{draft:'',messages:Array.from({length:21},()=>({role:'user',content:'x',at:1000}))}]){
     const state=C.blank();state.chats[L[0].id]=entry;assert.equal(C.validateState(state,Q,L),false);

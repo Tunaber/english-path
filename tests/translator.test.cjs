@@ -21,6 +21,16 @@ test('Tokenization does not translate fragments of Russian, accented words, IDs 
   assert.deepEqual(T.tokens('A1 C2 Répondez plaît грамматика test_id 123 abc123'),[]);
   assert.deepEqual(T.tokens('___ water ___').map(t=>t.word),['water']);
 });
+test('Translation keeps a and I, but does not turn arbitrary single letters into words',()=>{
+  for(const word of ['E','B','C','x','y','z'])assert.equal(T.isWord(word),false,word);
+  for(const word of ['I','a','A','be','student',"I'm"])assert.equal(T.isWord(word),true,word);
+});
+test('Annotation requires an explicit educational scope; avatars and interface labels are excluded',()=>{
+  const source=fs.readFileSync(path.join(__dirname,'../translator.js'),'utf8');
+  assert.ok(source.includes("const scope='[data-translate],.oduvan-text'"));
+  for(const excluded of ['.avatar','.brand','.pill','.eyebrow','[aria-hidden="true"]','.oduvan-author'])assert.ok(source.includes(excluded),excluded);
+  assert.ok(source.includes('!node.parentElement.closest(scope)'));
+});
 test('Inflections and ambiguous contractions have explicit base forms or explanations',()=>{
   assert.equal(T.lookup('went').lemma,'go');assert.equal(T.lookup('books').lemma,'book');
   assert.equal(T.lookup('students').lemma,'student');assert.equal(T.lookup('studied').lemma,'study');
