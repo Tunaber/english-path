@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="English Path">
-  <meta name="description" content="Английский A1–C2 в своём ритме: 444 упражнения, интервальное повторение и ежедневная практика. Без регистрации, работает офлайн.">
+  <meta name="description" content="Английский A1–C2: 216 коротких уроков с теорией и примерами, 1080 заданий и повторение только пройденных тем. Работает офлайн.">
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
@@ -22,9 +22,13 @@
     @media(max-width:700px){.app-shell{padding:calc(19px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}.topbar{margin-bottom:30px}.brand{font-size:19px}.tagline{display:none}h1{font-size:30px}.greeting p{font-size:14px}.dashboard-grid,.two-col{grid-template-columns:1fr}.dashboard-grid{gap:16px}.hero{padding:26px;min-height:289px}.hero h2{font-size:33px;max-width:260px}.hero p{max-width:250px;font-size:13px}.hero-badge{width:67px;height:67px;right:25px;bottom:29px;border-radius:21px}.hero-badge svg{width:40px;height:40px}.hero .btn{max-width:calc(100% - 55px);font-size:14px;padding:12px 15px}.metrics{gap:9px;margin-top:15px}.metric{padding:14px 11px;border-radius:17px}.metric .value{font-size:25px}.metric .label{font-size:10px}.today-card{gap:16px}.today-steps{gap:14px}.blocks{grid-template-columns:repeat(2,1fr);gap:12px}.block{padding:17px}.block h3{font-size:15px}.block .note{font-size:11px;min-height:34px}.block-icon{width:43px;height:43px;border-radius:14px}.tabs{gap:0;justify-content:space-around;padding-top:7px}.tab{min-width:0;flex:1;flex-direction:column;gap:3px;font-size:10px;position:relative;max-width:105px;border-radius:13px}.tab .count{position:absolute;top:0;left:calc(50% + 10px)}.tab svg{width:22px;height:22px}.card{padding:20px}.session-shell{padding-left:max(19px,env(safe-area-inset-left));padding-right:max(19px,env(safe-area-inset-right))}.question h1{font-size:23px}.question{padding:21px 18px}.passage{font-size:16px;padding:16px}.activity{gap:5px}.today-card .btn{width:100%}.settings-row .grow{font-size:14px}.list-row{padding:15px}.eyebrow{letter-spacing:1.3px;font-size:10px}}
     @media(max-width:700px){.hero-badge{width:45px;height:45px;right:25px;top:25px;bottom:auto;border-radius:15px}.hero-badge svg{width:28px;height:28px}.hero .btn{max-width:100%}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}} 
+    .lesson-theory{display:grid;gap:18px}.lesson-theory h2{font-size:18px;margin-bottom:8px}.lesson-theory p{overflow-wrap:anywhere}.lesson-example{border-left:3px solid var(--blue);padding:10px 14px;background:var(--blue-soft);border-radius:0 12px 12px 0}.lesson-example p+p{margin-top:5px}.lesson-pattern{padding:14px;background:var(--blue-soft);border-radius:12px;font-weight:650;overflow-wrap:anywhere}.lesson-list{display:grid;gap:12px}.lesson-list .list-row{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px}.lesson-list h3,.lesson-list .meta{white-space:normal;overflow-wrap:anywhere}.lesson-warning{padding:16px;border-radius:14px;background:var(--orange-soft)}.lesson-help{margin-top:16px;text-align:left}.lesson-help summary{min-height:44px;padding:10px 0;cursor:pointer}.lesson-help .lesson-theory{padding:16px 0}.result p{overflow-wrap:anywhere}.lesson-actions{display:grid;gap:12px;margin-top:22px}.lesson-label{margin-bottom:10px}.session-top .pill{flex-shrink:0}@media(max-width:700px){.lesson-list .end{font-size:12px;max-width:85px}.lesson-theory{gap:16px}.lesson-theory h1{font-size:25px}}
   </style>
   <script src="./core.js" defer></script>
   <script src="./content.js" defer></script>
+  <script src="./grammar.js" defer></script>
+  <script src="./course-skills.js" defer></script>
+  <script src="./course.js" defer></script>
 </head>
 <body>
   <div id="storage-banner" class="banner" role="alert" hidden>Не удалось сохранить данные. Экспортируйте профиль и освободите место в Safari.</div>
@@ -38,12 +42,13 @@
   <script>
   window.addEventListener('DOMContentLoaded', () => {
     'use strict';
-    if (!window.EnglishCore || !window.EnglishContent) {
-      document.getElementById('app').innerHTML = '<main class="app-shell"><h1>Не удалось загрузить приложение</h1><p>Проверьте, что index.html, content.js и core.js размещены в одной папке. Обновите страницу с интернетом.</p></main>'; return;
+    if (!window.EnglishCore || !window.EnglishCourse) {
+      document.getElementById('app').innerHTML = '<main class="app-shell"><h1>Не удалось загрузить приложение</h1><p>Обновите страницу с интернетом. При самостоятельном размещении загрузите все файлы курса из репозитория.</p></main>'; return;
     }
-    const C = EnglishCore, { questions: Q, BLOCKS: B } = EnglishContent, LEVELS = C.LEVELS;
+    const C = EnglishCore, { questions: Q, lessons: L, BLOCKS: B } = EnglishCourse, LEVELS = C.LEVELS;
     const KEY = 'english-path-v1', $ = id => document.getElementById(id);
     const byId = Object.fromEntries(Q.map(q => [q.id, q]));
+    const lessonById = Object.fromEntries(L.map(l => [l.id, l]));
     const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const paths = {
       path:'M5 19V8a3 3 0 0 1 6 0v8a3 3 0 0 0 6 0V5m-3 3 3-3 3 3',
@@ -74,9 +79,10 @@
     const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name] || paths.spark}"/></svg>`;
     const block = id => B.find(b => b.id === id);
     const n = value => new Intl.NumberFormat('ru-RU').format(value);
+    const counted = (value, forms) => `${value} ${forms[value%100>=11&&value%100<=14?2:value%10===1?0:value%10>=2&&value%10<=4?1:2]}`;
     const dateTime = time => new Date(time).toLocaleString('ru-RU', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     let storageOK = true, state = C.blank(), damagedSave = false;
-    try { const raw = localStorage.getItem(KEY); if (raw) { try { const parsed = JSON.parse(raw); if (C.validateState(parsed,Q)) state = parsed; else damagedSave = true; } catch (_) { damagedSave = true; } } }
+    try { const raw = localStorage.getItem(KEY); if (raw) { try { const parsed = JSON.parse(raw); if (C.validateState(parsed,Q,L)) state = C.migrate(parsed); else damagedSave = true; } catch (_) { damagedSave = true; } } }
     catch (_) { storageOK = false; }
     // Never silently overwrite a corrupt or newer save. Export/reset is still available.
     if (damagedSave) { storageOK = false; $('storage-banner').textContent = 'Сохранение имеет неизвестный формат. Оно не перезаписывается. Экспортируйте исходные данные в профиле перед сбросом.'; }
@@ -105,15 +111,18 @@
       const a=[...array]; for(let i=a.length-1;i>0;i--) { h=(Math.imul(h,1664525)+1013904223)>>>0; const j=h%(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a;
     }
     const available = q => LEVELS.indexOf(q.level) <= LEVELS.indexOf(state.level || 'A1');
-    const due = () => Q.filter(q => state.records[q.id]?.due <= Date.now()).sort((a,b) => state.records[a.id].due-state.records[b.id].due);
-    const weak = () => Q.filter(q => state.records[q.id]?.weak);
+    const learned = () => C.learnedQuestions(Q,L,state);
+    const done = l => !!state.lessons[l.id]?.completedAt;
+    const nextLesson = (level=state.level||'A1', id=null) => L.find(l=>l.level===level&&(!id||l.block===id)&&!done(l)) || L.find(l=>l.level===level&&(!id||l.block===id));
+    const due = () => learned().filter(q => state.records[q.id]?.due <= Date.now()).sort((a,b) => state.records[a.id].due-state.records[b.id].due);
+    const weak = () => learned().filter(q => state.records[q.id]?.weak);
     const levelQs = level => Q.filter(q => q.level === level);
     const pct = qs => C.progress(qs,state.records);
     const solved = () => Object.values(state.records).filter(r => r.credit>0).length;
     const examPassed = level => (state.exams[level]?.best ?? state.exams[level]?.score ?? 0) >= 80;
     function weakness() { return B.map(b => ({...b, weight:Q.filter(q=>q.block===b.id).reduce((sum,q)=>sum+(state.records[q.id]?.helped||0)+(state.records[q.id]?.errors||0)*2,0), weak:weak().filter(q=>q.block===b.id).length})).filter(b=>b.weight>0).sort((a,b)=>b.weak-a.weak || b.weight-a.weight); }
     function stats() { const h=state.history.filter(a=>a.mode!=='placement'); return { total:h.length, clean:h.filter(a=>a.correct&&!a.hints).length, hints:h.filter(a=>a.hints>0).length, failed:h.filter(a=>!a.correct).length, reviews:Object.values(state.records).reduce((s,r)=>s+r.reviews,0) }; }
-    function examReady() { const qs=levelQs(state.level); return !!state.level && pct(qs)>=70 && B.every(b=>pct(qs.filter(q=>q.block===b.id))>=50); }
+    function examReady() { const qs=levelQs(state.level); return !!state.level && L.filter(l=>l.level===state.level).every(done) && pct(qs)>=70 && B.every(b=>pct(qs.filter(q=>q.block===b.id))>=50); }
     function header() {
       return `<header class="topbar row between"><div class="row brand"><span class="brand-mark">${icon('path')}</span><span>english<span style="color:var(--blue)">path</span><span class="tagline"> / МАЛЕНЬКИЕ ШАГИ. БОЛЬШОЙ МИР.</span></span></div><div class="row"><span class="pill orange">${icon('fire')} ${C.streak(state.activity)}</span><button class="icon-btn" data-action="nav" data-value="profile" aria-label="Открыть профиль">${icon('user')}</button></div></header>`;
     }
@@ -121,7 +130,8 @@
     function progressBar(p) { return `<div class="progress" role="progressbar" aria-label="Прогресс" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><span style="width:${p}%"></span></div>`; }
     function blockCard(b, level) {
       const qs=Q.filter(q=>q.block===b.id&&q.level===level), p=pct(qs), count=qs.filter(q=>state.records[q.id]?.credit===1).length;
-      return `<button class="card block" data-action="block" data-value="${b.id}" data-level="${level}"><span class="block-icon ${b.color}">${icon(b.icon)}</span><h3>${b.title}</h3><p class="note">${b.note}</p><div class="row between small"><span>${level} · ${qs.length} заданий</span><strong>${p}%</strong></div>${progressBar(p)}<p class="footer">${count ? `${count} закреплено` : 'Начните с первого шага'} ${qs.some(q=>state.records[q.id]?.weak)?'· есть повторение':''}</p></button>`;
+      const units=L.filter(l=>l.level===level&&l.block===b.id);
+      return `<button class="card block" data-action="block" data-value="${b.id}" data-level="${level}"><span class="block-icon ${b.color}">${icon(b.icon)}</span><h3>${b.title}</h3><p class="note">${b.note}</p><div class="row between small"><span>${level} · ${counted(units.length,['урок','урока','уроков'])}</span><strong>${p}%</strong></div>${progressBar(p)}<p class="footer">Пройдено ${units.filter(done).length} из ${units.length} · закреплено ${count}</p></button>`;
     }
     function installInfo() {
       const standalone=matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -132,30 +142,29 @@
       const d=due().length, today=state.activity[C.localDay()]||0, p=pct(Q), w=weakness();
       return `<section class="greeting"><div class="row between"><span class="eyebrow muted">ВАШ ПУТЬ К СВОБОДНОЙ РЕЧИ</span><span class="pill">${state.level||'A1 → C2'}</span></div><h1 style="margin-top:12px">${state.name?`С возвращением, ${esc(state.name)}.`:'Большое начинается с малого.'}</h1><p class="muted">Всего 10–15 минут. И английский становится ближе.</p></section>
       ${state.session?`<div class="info row between" style="margin-bottom:20px"><span>У вас есть незавершённое занятие. Ответы сохранены.</span><button class="btn secondary" data-action="resume">Продолжить</button></div>`:''}
-      <div class="dashboard-grid"><div><section class="hero"><span class="eyebrow">${state.level?'ПРАКТИКА КАЖДЫЙ ДЕНЬ':'НАЧНИТЕ СВОЙ ПУТЬ'}</span><h2>${state.level?'Маленький шаг.<br>Настоящий прогресс.':'Английский.<br>В своём ритме.'}</h2><p>${state.level?'Повторите знакомое, откройте новое и станьте чуть увереннее уже сегодня.':'Узнайте свой уровень и постройте путь от первых слов до сложных мыслей.'}</p><button class="btn" data-action="${state.level?'daily':'placement'}">${state.level?'Начать практику':'Определить мой уровень'} ${icon('arrow')}</button><div class="hero-badge">${icon(state.level?'leaf':'path')}</div></section>
+      <div class="dashboard-grid"><div><section class="hero"><span class="eyebrow">СНАЧАЛА ПОНЯТЬ. ПОТОМ ПРИМЕНИТЬ.</span><h2>Не угадывать.<br>Разбираться.</h2><p>Короткая теория → примеры и типичные ошибки → 5 заданий по этой теме.</p><button class="btn" data-action="new-lesson">${L.some(l=>l.level===(state.level||'A1')&&done(l))?'Следующий урок':'Начать с объяснения'} ${icon('arrow')}</button><div class="hero-badge">${icon('book')}</div></section>
       <div class="metrics"><div class="card metric">${icon('target')}<div class="value">${n(solved())}</div><div class="label">задач освоено</div></div><div class="card metric">${icon('fire')}<div class="value">${C.streak(state.activity)} <span class="small muted">дн.</span></div><div class="label">ваша серия</div></div><div class="card metric">${icon('clock')}<div class="value">${Math.floor(state.seconds/60)} <span class="small muted">мин</span></div><div class="label">время в фокусе</div></div></div></div>
-      <aside class="card today-card"><div class="row between"><span class="eyebrow muted">ПЛАН НА СЕГОДНЯ</span>${icon('calendar')}</div><div><h3>Чуть лучше, чем вчера</h3><p class="small muted" style="margin-top:5px">${today>=12?'Цель дня достигнута. Отличная работа!':`${today} из 12 ответов · примерно 10–15 минут`}</p></div>${progressBar(Math.min(100,Math.round(today/12*100)))}<div class="today-steps"><div class="step"><span class="dot">1</span><div><strong>Освежить в памяти</strong><p>${d?`${d} заданий ждут повторения`:'Повторение по вашему расписанию'}</p></div></div><div class="step"><span class="dot">2</span><div><strong>${w.length?w[0].title:'Попробовать новое'}</strong><p>${w.length?'Уделим внимание слабым местам':'Новые темы вашего уровня'}</p></div></div><div class="step"><span class="dot">3</span><div><strong>Закрепить успех</strong><p>Без спешки. Подсказки — это нормально.</p></div></div></div><button class="btn secondary" data-action="${state.level?'daily':'placement'}">${state.level?'Заниматься 12 заданий':'Начать с теста'} ${icon('arrow')}</button></aside></div>
+      <aside class="card today-card"><div class="row between"><span class="eyebrow muted">ПЛАН НА СЕГОДНЯ</span>${icon('calendar')}</div><div><h3>Чуть лучше, чем вчера</h3><p class="small muted" style="margin-top:5px">${today>=12?'Цель дня достигнута. Отличная работа!':`${today} из 12 ответов · в своём темпе`}</p></div>${progressBar(Math.min(100,Math.round(today/12*100)))}<div class="today-steps"><div class="step"><span class="dot">1</span><div><strong>Разобраться в правиле</strong><p>Когда применять, как переводить, с чем сочетать</p></div></div><div class="step"><span class="dot">2</span><div><strong>Применить на примерах</strong><p>Пять связанных заданий с разбором ошибок</p></div></div><div class="step"><span class="dot">3</span><div><strong>Вспомнить пройденное</strong><p>${d?`${d} заданий по расписанию`:'Тесты только по завершённым урокам'}</p></div></div></div><button class="btn secondary" data-action="daily">${learned().length?'Закрепить пройденное':'Открыть первый урок'} ${icon('arrow')}</button></aside></div>
       <div class="section-title row between"><h2>Ваш маршрут</h2><button class="hint-btn" data-action="nav" data-value="learn">Все разделы →</button></div><div class="blocks">${B.slice(0,6).map(b=>blockCard(b,state.level||'A1')).join('')}</div>
-      <div class="card row between" style="margin-top:20px"><div class="grow"><span class="eyebrow muted">ОБЩИЙ ПРОГРЕСС</span><h3 style="margin-top:8px">От A1 до C2, шаг за шагом</h3><p class="small muted" style="margin-top:5px">444 упражнения · 9 направлений · без регистрации</p></div><div class="ring" style="--p:${p}"><strong>${p}%</strong></div></div>${installInfo()}<p class="footer-note">Ваши данные остаются на этом устройстве. Ваш темп — правильный.</p>`;
+      <div class="card row between" style="margin-top:20px"><div class="grow"><span class="eyebrow muted">ОБЩИЙ ПРОГРЕСС</span><h3 style="margin-top:8px">От A1 до C2, шаг за шагом</h3><p class="small muted" style="margin-top:5px">${L.length} уроков · ${Q.length} заданий · 9 направлений</p><p class="small muted">Пройдено: ${counted(L.filter(done).length,['урок','урока','уроков'])}. Старые ответы сохранены.</p></div><div class="ring" style="--p:${p}"><strong>${p}%</strong></div></div><p style="margin-top:16px"><button class="hint-btn" data-action="placement">Не знаете свой уровень? Пройти диагностический тест</button></p>${installInfo()}<p class="footer-note">Ваши данные остаются на этом устройстве. Ваш темп — правильный.</p>`;
     }
     function learn() {
       if(detail) return blockDetail();
       const descriptions={A1:'Первые слова и простые разговоры',A2:'Повседневные ситуации без растерянности',B1:'Уверенно о знакомом и важном',B2:'Больше нюансов, меньше ограничений',C1:'Сложные идеи и точные формулировки',C2:'Тонкие смыслы и гибкость выражения'};
-      return `<div class="greeting"><span class="eyebrow muted">ОДИН ПУТЬ. МНОГО ОТКРЫТИЙ.</span><h1 style="margin-top:12px">Учиться — значит расти.</h1><p class="muted">Все разделы доступны. Рекомендуем уровень ${state.level||'A1'} и движение по порядку.</p></div><div class="chips" aria-label="Уровень упражнений">${LEVELS.map(l=>`<button class="chip ${l===levelFilter?'active':''}" aria-pressed="${l===levelFilter}" data-action="level" data-value="${l}">${l}${examPassed(l)?' ✓':''}</button>`).join('')}</div><div class="row between" style="margin:17px 0 20px"><div><h2>${levelFilter} · ${descriptions[levelFilter]}</h2><p class="small muted" style="margin-top:7px">74 задания · ${pct(levelQs(levelFilter))}% освоено с учётом подсказок</p></div></div><div class="blocks">${B.map(b=>blockCard(b,levelFilter)).join('')}</div>${examCard()}`;
+      return `<div class="greeting"><span class="eyebrow muted">ОБЪЯСНЕНИЕ → ПРИМЕРЫ → ПРАКТИКА</span><h1 style="margin-top:12px">Понимать, а не угадывать.</h1><p class="muted">Все разделы доступны. Рекомендуем уровень ${state.level||'A1'} и движение по порядку. Каждый урок начинается с теории.</p></div><div class="chips" aria-label="Уровень упражнений">${LEVELS.map(l=>`<button class="chip ${l===levelFilter?'active':''}" aria-pressed="${l===levelFilter}" data-action="level" data-value="${l}">${l}${examPassed(l)?' ✓':''}</button>`).join('')}</div><div class="row between" style="margin:17px 0 20px"><div><h2>${levelFilter} · ${descriptions[levelFilter]}</h2><p class="small muted" style="margin-top:7px">36 уроков · 180 заданий · ${pct(levelQs(levelFilter))}% освоено с учётом подсказок</p></div></div><div class="blocks">${B.map(b=>blockCard(b,levelFilter)).join('')}</div>${examCard()}`;
     }
     function examCard() {
       const ready=examReady(), isCurrent=levelFilter===state.level, passed=examPassed(levelFilter);
-      return `<section class="exam-card"><div class="row">${icon('trophy')}<h3>Итоговый экзамен ${levelFilter}</h3>${passed?'<span class="pill green">Сдан</span>':''}</div><p>18 заданий по ключевым навыкам, без подсказок. Порог — 80%. Автоматический экзамен не оценивает акцент и свободную речь. Для допуска: 70% уровня и минимум 50% каждого раздела.${state.exams[levelFilter]?` Последний результат: ${state.exams[levelFilter].score}%.`:''}</p>${isCurrent?`<button class="btn ${ready?'':'ghost'}" data-action="exam" ${ready?'':'disabled'}>${ready?'Сдать экзамен':'Продолжайте обучение для допуска'} ${icon('arrow')}</button>`:`<span class="pill">${passed?'Этот уровень уже пройден':state.level?`Сейчас ваш уровень — ${state.level}`:'Сначала определите уровень'}</span>`}</section>`;
+      return `<section class="exam-card"><div class="row">${icon('trophy')}<h3>Итоговый экзамен ${levelFilter}</h3>${passed?'<span class="pill green">Сдан</span>':''}</div><p>18 заданий только из пройденных уроков, без подсказок. Порог — 80%. Автоматический экзамен не оценивает акцент и свободную речь. Для допуска: завершить все уроки уровня, набрать 70% прогресса уровня и минимум 50% каждого раздела.${state.exams[levelFilter]?` Последний результат: ${state.exams[levelFilter].score}%.`:''}</p>${isCurrent?`<button class="btn ${ready?'':'ghost'}" data-action="exam" ${ready?'':'disabled'}>${ready?'Сдать экзамен':'Продолжайте обучение для допуска'} ${icon('arrow')}</button>`:`<span class="pill">${passed?'Этот уровень уже пройден':state.level?`Сейчас ваш уровень — ${state.level}`:'Рекомендуем A1; уровень можно выбрать в профиле'}</span>`}</section>`;
     }
     function blockDetail() {
-      const b=block(detail), qs=Q.filter(q=>q.block===detail&&q.level===levelFilter), completed=qs.filter(q=>state.records[q.id]?.credit===1).length;
-      const groups=[...new Set(qs.map(q=>q.topic))];
-      return `<div class="back-heading row"><button class="icon-btn" data-action="back-block" aria-label="К разделам">${icon('back')}</button><span class="eyebrow muted">ОБУЧЕНИЕ · ${levelFilter}</span></div><div class="card"><div class="row"><span class="block-icon ${b.color}">${icon(b.icon)}</span><div><h1 style="font-size:27px">${b.title}</h1><p class="small muted">${b.note}</p></div></div><div class="row between" style="margin:25px 0 10px"><span class="small muted">${completed} из ${qs.length} закреплено полностью</span><strong>${pct(qs)}%</strong></div>${progressBar(pct(qs))}<div class="spacer"></div><button class="btn full" data-action="lesson" data-value="${b.id}">Продолжить раздел ${icon('arrow')}</button><p class="small muted" style="margin-top:12px">За занятие — до 8 заданий. Сначала слабые места и новые упражнения.</p></div><div class="section-title"><h2>Темы внутри</h2></div><div class="card">${groups.map(topic=>{const list=qs.filter(q=>q.topic===topic);return `<div class="subtopic row between"><div class="grow"><h3>${esc(topic)}</h3><p class="small muted">${list.length} ${list.length===1?'задание':'заданий'}</p></div><span class="pill">${pct(list)}%</span></div>`;}).join('')}</div><div class="section-title"><h2>Все задания раздела</h2></div><div class="list">${qs.map(q=>{const r=state.records[q.id];return `<button class="list-row row" data-action="single" data-value="${q.id}"><span class="block-icon ${r?.weak?'orange':r?.credit===1?'green':b.color}">${icon(r?.weak?'repeat':r?.credit===1?'check':b.icon)}</span><div class="grow"><h3 style="font-size:14px">${esc(q.topic)}</h3><p class="meta">${esc(q.type==='listen'?'Прослушайте и запишите фразу':q.prompt)}</p></div><span class="end">${r?`${Math.round(r.credit*100)}%`:'→'}</span></button>`;}).join('')}</div>`;
+      const b=block(detail), qs=Q.filter(q=>q.block===detail&&q.level===levelFilter), units=L.filter(l=>l.block===detail&&l.level===levelFilter);
+      return `<div class="back-heading row"><button class="icon-btn" data-action="back-block" aria-label="К разделам">${icon('back')}</button><span class="eyebrow muted">ОБУЧЕНИЕ · ${levelFilter}</span></div><div class="card"><div class="row"><span class="block-icon ${b.color}">${icon(b.icon)}</span><div><h1 style="font-size:27px">${b.title}</h1><p class="small muted">${b.note}</p></div></div><p class="muted" style="margin:20px 0 12px">Пройдено ${units.filter(done).length} из ${units.length} уроков · прогресс заданий ${pct(qs)}%</p>${progressBar(pct(qs))}<div class="spacer"></div><button class="btn full" data-action="lesson" data-value="${b.id}">Продолжить по порядку ${icon('arrow')}</button><p class="small muted" style="margin-top:12px">Сначала правило и примеры, затем 5 заданий именно по этой теме. Теорию можно открыть повторно.</p></div><div class="section-title"><h2>Уроки и ответвления</h2></div><div class="lesson-list">${units.map((l,i)=>`<button class="list-row row" data-action="open-lesson" data-value="${l.id}"><span class="block-icon ${done(l)?'green':b.color}">${icon(done(l)?'check':b.icon)}</span><div class="grow"><h3>${i+1}. ${esc(l.title)}</h3><p class="meta">${done(l)?'Пройден · можно повторить':state.lessons[l.id]?.readAt?'Теория прочитана · завершите 5 заданий':'Теория, примеры и 5 заданий'}</p></div><span class="end">${pct(l.questionIds.map(id=>byId[id]))}% →</span></button>`).join('')}</div><button class="btn secondary full" style="margin-top:20px" data-action="learned-block" data-value="${b.id}" ${units.some(done)?'':'disabled'}>Тест по пройденным урокам раздела</button>`;
     }
     function review() {
-      const pending=due(), w=weak(), upcoming=Q.filter(q=>state.records[q.id]?.due>Date.now()).sort((a,b)=>state.records[a.id].due-state.records[b.id].due);
-      return `<div class="greeting"><span class="eyebrow muted">ЧТОБЫ ЗНАНИЯ ОСТАВАЛИСЬ С ВАМИ</span><h1 style="margin-top:12px">Вспомнить. И закрепить.</h1><p class="muted">Интервальное повторение: 1 → 3 → 7 → 14 → 30 дней.</p></div><div class="two-col"><div class="card"><span class="block-icon green">${icon('repeat')}</span><h2 style="margin:18px 0 8px">${pending.length?`${pending.length} заданий на сегодня`:'Сегодня всё спокойно'}</h2><p class="muted small" style="margin-bottom:20px">${pending.length?'Вернитесь к знакомому. Чистый ответ восстанавливает полный прогресс.':'Новые задания появятся, когда подойдёт их срок. Можно закрепить слабые места уже сейчас.'}</p><button class="btn full" data-action="review" ${pending.length?'':'disabled'}>Начать повторение ${icon('arrow')}</button></div><div class="card"><span class="block-icon orange">${icon('bulb')}</span><h2 style="margin:18px 0 8px">${w.length} требуют закрепления</h2><p class="muted small" style="margin-bottom:20px">Подсказка даёт 50% прогресса. Ошибка оставляет задание на повторение. Ответьте без помощи — получите 100%.</p><button class="btn secondary full" data-action="weak" ${w.length?'':'disabled'}>Потренировать сейчас</button></div></div><div class="info" style="margin-top:20px">После подсказки или ошибки — повторение через 1 день. После чистого ответа серия интервалов начинается заново. Дальше: 3, 7, 14 и 30 дней. Проверка раньше срока не переносит уже назначенное повторение.</div>
-      <div class="section-title row between"><h2>${pending.length?'Готовы к повторению':'Ближайшие повторения'}</h2><span class="small muted">${pending.length?'До 12 за подход':''}</span></div><div class="list">${(pending.length?pending:upcoming).slice(0,20).map(q=>`<button class="list-row row" data-action="single" data-value="${q.id}"><span class="block-icon ${block(q.block).color}">${icon(block(q.block).icon)}</span><div class="grow"><h3 style="font-size:14px">${esc(q.topic)} · ${q.level}</h3><p class="meta">${block(q.block).title}${state.records[q.id].weak?' · требует закрепления':''}</p></div><span class="end">${state.records[q.id].due<=Date.now()?'Сейчас':new Date(state.records[q.id].due).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}</span></button>`).join('')||'<div class="card empty"><p>Решите первое упражнение — и мы составим ваше расписание.</p><button class="btn secondary" data-action="nav" data-value="learn">К обучению</button></div>'}</div>`;
+      const pending=due(), w=weak(), upcoming=learned().filter(q=>state.records[q.id]?.due>Date.now()).sort((a,b)=>state.records[a.id].due-state.records[b.id].due);
+      return `<div class="greeting"><span class="eyebrow muted">ТОЛЬКО ТО, ЧТО ВЫ УЖЕ ПРОШЛИ</span><h1 style="margin-top:12px">Вспомнить. И закрепить.</h1><p class="muted">Урок попадает сюда после теории и всех пяти заданий. Незнакомые темы не добавляются — даже если стартовый тест определил высокий уровень.</p></div><section class="card" style="margin-bottom:20px"><h2>Тест по пройденному материалу</h2><p class="muted" style="margin:12px 0 18px">${L.filter(done).length} завершённых уроков · ${learned().length} доступных заданий. До 12 вопросов из знакомых тем, в том числе ещё не подошедших по расписанию.</p><button class="btn full" data-action="learned-test" ${learned().length?'':'disabled'}>Проверить и закрепить знания ${icon('arrow')}</button>${!learned().length?'<p class="small muted" style="margin-top:12px">Старые результаты сохранены, но для новой программы сначала завершите хотя бы один урок.</p><button class="hint-btn" data-action="new-lesson">Перейти к уроку →</button>':''}</section><div class="two-col"><div class="card"><span class="block-icon green">${icon('repeat')}</span><h2 style="margin:18px 0 8px">${pending.length?`${pending.length} заданий на сегодня`:'По расписанию пока нет заданий'}</h2><p class="muted small" style="margin-bottom:20px">Интервальное повторение: 1 → 3 → 7 → 14 → 30 дней. Только пройденные темы.</p><button class="btn full" data-action="review" ${pending.length?'':'disabled'}>Начать повторение ${icon('arrow')}</button></div><div class="card"><span class="block-icon orange">${icon('bulb')}</span><h2 style="margin:18px 0 8px">${w.length} требуют закрепления</h2><p class="muted small" style="margin-bottom:20px">После ошибки показываем разбор и возвращаемся к правилу. Ответьте без помощи — восстановите 100%.</p><button class="btn secondary full" data-action="weak" ${w.length?'':'disabled'}>Разобрать слабые места</button></div></div><div class="info" style="margin-top:20px">Подсказка или просмотр теории во время ответа дают максимум 50%. После ошибки или помощи — повторение через день. Ранний чистый ответ не переносит назначенное повторение. Чтение теории до начала урока не снижает оценку.</div>
+      <div class="section-title row between"><h2>${pending.length?'Готовы к повторению':'Ближайшие повторения'}</h2><span class="small muted">${pending.length?'До 12 за подход':''}</span></div><div class="list">${(pending.length?pending:upcoming).slice(0,20).map(q=>`<button class="list-row row" data-action="single" data-value="${q.id}"><span class="block-icon ${block(q.block).color}">${icon(block(q.block).icon)}</span><div class="grow"><h3 style="font-size:14px">${esc(lessonById[q.lessonId].title)} · ${q.level}</h3><p class="meta">${block(q.block).title}${state.records[q.id].weak?' · требует закрепления':''}</p></div><span class="end">${state.records[q.id].due<=Date.now()?'Сейчас':new Date(state.records[q.id].due).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}</span></button>`).join('')||'<div class="card empty"><p>Завершите первый урок — и мы составим расписание.</p><button class="btn secondary" data-action="nav" data-value="learn">К обучению</button></div>'}</div>`;
     }
     function profile() {
       const s=stats(), p=pct(Q), w=weakness();
@@ -187,63 +196,74 @@
         level, started:Date.now(), adaptive: mode==='placement'?{level:0,recovery:false,extra:0,hits:0,answered:0}:null };
     }
     function placementPool(level, excluded=[]) {
-      return shuffle(Q.filter(q=>q.level===level&&!excluded.includes(q.id)&&!['speak','listen'].includes(q.type)&&q.block!=='culture'));
+      return shuffle(EnglishContent.questions.filter(q=>q.level===level&&!excluded.includes(q.id)&&!['speak','listen'].includes(q.type)&&q.block!=='culture').map(q=>byId[q.id]));
     }
-    function start(mode, list, level) {
-      const run=()=>{if(!list.length){toast('Здесь пока нет заданий. Выберите другой раздел.');return;}state.session=freshSession(mode,list,level);save();view='session';finished=null;render();};
+    function start(mode, list, level, lessonId) {
+      const run=()=>{if(!list.length){toast('Сначала завершите урок: теория и пять заданий.');return;}state.session=freshSession(mode,list,level);if(lessonId)state.session.lessonId=lessonId;if(!state.level&&mode!=='placement')state.level=level||'A1';save();view='session';finished=null;render();};
       if(state.session) confirm('Начать новое занятие?', 'Незавершённая очередь будет заменена. Уже проверенные ответы и прогресс сохранятся.', run); else run();
     }
     function startPlacement() {
       const run=()=>start('placement',[placementPool('A1')[0]],'A1');
-      if(state.level) confirm('Определить уровень заново?', 'Учебный прогресс сохранится. Результат теста изменит рекомендуемый уровень. Это ориентировочная, не сертификационная оценка.',run);else run();
+      confirm(state.level?'Определить уровень заново?':'Диагностика, а не обучение', 'Здесь будут вопросы без предварительного объяснения: так оцениваем стартовый уровень. Незнакомые темы не попадут в повторение. Можно пропустить диагностику и начать с уроков. Результат ориентировочный, прогресс сохранится.',run);
     }
-    function lessonList(id) {
-      const qs=shuffle(Q.filter(q=>q.level===levelFilter&&q.block===id));
-      return qs.sort((a,b)=>priority(a)-priority(b)).slice(0,8);
+    function openLesson(id) {
+      const lesson=lessonById[id];if(!lesson)return;
+      start('lesson',lesson.questionIds.map(id=>byId[id]),lesson.level,id);
     }
-    function priority(q) {const r=state.records[q.id];return r?.weak?0:r?.due<=Date.now()?1:!r?2:3;}
     function dailyList() {
       const list=[], seen=new Set(), add=(qs,limit)=>{let c=0;for(const q of qs){if(!seen.has(q.id)&&c<limit){seen.add(q.id);list.push(q);c++;}}};
-      add(due(),6); add(shuffle(weak().filter(available)),2);
-      const weights=Object.fromEntries(weakness().map(b=>[b.id,b.weight]));
-      const newQs=shuffle(Q.filter(q=>q.level===(state.level||'A1')&&!state.records[q.id])).sort((a,b)=>(weights[b.block]||0)-(weights[a.block]||0));
-      add(newQs,12-list.length); add(due(),12-list.length);
-      add(shuffle(levelQs(state.level||'A1')),12-list.length);
+      add(due(),6); add(shuffle(weak()),3);
+      add(shuffle(learned()),12-list.length);
       return list;
     }
     function startExam() {
-      if(!examReady()){toast('Для экзамена нужно освоить 70% уровня и 50% каждого раздела.');return;}
+      if(!examReady()){toast('Завершите все уроки уровня: нужно 70% прогресса и 50% каждого раздела.');return;}
       const level=state.level, list=[];
       const counts={grammar:3,vocabulary:3,sentences:2,listening:2,reading:2,writing:2,dialogue:2,culture:2};
       // No speech synthesis? Replace two dictations with reading/grammar, not a silent broken question.
       if(!('speechSynthesis' in window)){counts.listening=0;counts.reading++;counts.grammar++;}
-      for(const [b,count] of Object.entries(counts)) list.push(...shuffle(Q.filter(q=>q.level===level&&q.block===b)).slice(0,count));
+      for(const [b,count] of Object.entries(counts)) list.push(...shuffle(learned().filter(q=>q.level===level&&q.block===b)).slice(0,count));
       confirm(`Экзамен ${level}`, '18 заданий без подсказок. Для перехода нужно минимум 15 верных ответов (80%). Ответы и очередь сохраняются при закрытии. Произношение проверяется только в практике.',()=>start('exam',shuffle(list),level));
     }
     function current() {return byId[state.session.ids[state.session.index]];}
     function optionList(q) {return stableShuffle(q.options||[],q.id+'choices');}
     function wordList(q) {return stableShuffle(q.answer.split(' ').map((word,i)=>({word,id:i})),q.id+'words');}
-    const modeNames={lesson:'Практика',daily:'Ежедневная практика',review:'Повторение',placement:'Определение уровня',exam:'Итоговый экзамен'};
+    const modeNames={lesson:'Урок',daily:'Ежедневное закрепление',review:'Тест по пройденному',placement:'Определение уровня',exam:'Итоговый экзамен'};
+    function theoryContent(l) {
+      return `<div class="lesson-theory"><section><h2>Что это и как переводится</h2><p>${esc(l.rule)}</p></section><section><h2>Когда и с чем использовать</h2><p>${esc(l.use)}</p></section><section><h2>Схема</h2><p class="lesson-pattern">${esc(l.pattern)}</p></section><section><h2>Примеры с переводом</h2><div class="stack">${l.examples.map(e=>`<div class="lesson-example"><p lang="en"><strong>${esc(e.en)}</strong></p><p class="small">${esc(e.ru)}</p></div>`).join('')}</div></section><section class="lesson-warning"><h2>Когда не подходит и где ошибаются</h2><p>${esc(l.avoid)}</p></section>${l.text?`<section><h2>Текст для внимательного чтения</h2><p class="passage" lang="en">${esc(l.text)}</p><p class="small muted">Далее будут вопросы только об этом тексте. Он останется доступен в заданиях.</p></section>`:''}</div>`;
+    }
+    function needsTheory(s,q) {
+      if(['placement','exam'].includes(s.mode)||s.result)return false;
+      if(s.lessonId)return s.theoryFor!==s.lessonId;
+      return !state.lessons[q.lessonId]?.readAt;
+    }
+    function theoryView(l) {
+      return `<main class="session-shell screen"><header class="session-top row"><button class="icon-btn" data-action="pause" aria-label="Сохранить и выйти">${icon('close')}</button><div class="grow"><strong>Сначала разберёмся</strong><p class="small muted">${l.level} · ${block(l.block).title} · теория перед практикой</p></div></header><article class="card"><p class="eyebrow muted lesson-label">КОРОТКИЙ УРОК</p><h1 style="margin-bottom:24px">${esc(l.title)}</h1>${theoryContent(l)}<div class="lesson-actions"><p class="small muted">Прочитайте объяснение и примеры в своём темпе. Затем — 5 заданий по этой теме. Если понадобится, правило можно открыть во время ответа как подсказку.</p><button class="btn full" data-action="theory-ready">Я разобрался — перейти к заданиям ${icon('arrow')}</button></div></article><p class="footer-note">Теория перед началом урока не снижает оценку.</p></main>`;
+    }
     function sessionView() {
       const s=state.session,q=current(); if(!q){completeSession();return '<main class="session-shell">Завершаем занятие…</main>';}
+      const lesson=lessonById[q.lessonId];
+      if(needsTheory(s,q))return theoryView(lesson);
       const locked=!!s.result, test=['placement','exam'].includes(s.mode), percent=s.mode==='placement'?Math.min(96,s.adaptive.level/6*100):Math.round(s.index/s.ids.length*100);
       const typeNames={choice:'Выберите ответ',input:'Запишите ответ',order:'Соберите фразу',listen:'Слушайте внимательно',speak:'Попробуйте вслух'};
       const options=optionList(q), words=q.type==='order'?wordList(q):[];
-      const audio=q.type==='listen'||q.type==='speak';
+      const audio=q.type==='listen'||q.type==='speak'||!!q.audioText;
       return `<main class="session-shell screen"><header class="session-top row"><button class="icon-btn" data-action="pause" aria-label="Сохранить и выйти">${icon('close')}</button><div class="grow"><strong>${modeNames[s.mode]}</strong><p class="small muted">${s.mode==='placement'?`Адаптивный тест · вопрос ${s.adaptive.answered+(locked?0:1)}`:`Задание ${s.index+1} из ${s.ids.length}`} · ${q.level}</p></div><span class="pill">${s.correct} ${icon('check')}</span></header><div class="session-progress">${progressBar(percent)}</div>
       ${s.mode==='placement'?`<div class="info" style="margin-bottom:20px">${s.adaptive.recovery?`Уточняем уровень ${q.level}: ещё ${3-s.adaptive.extra} вопроса. Для перехода выше нужны 2 верных из 3.`:'Начнём с простого. Верный ответ откроет следующий уровень; после ошибки зададим три уточняющих вопроса.'}</div>`:''}
-      <article class="card question"><div class="question-meta row between"><span class="pill">${block(q.block).title}</span><span class="eyebrow muted">${typeNames[q.type]}</span></div><p class="small muted">${esc(q.topic)}</p><h1 id="question-heading">${esc(q.prompt)}</h1>
+      <article class="card question"><div class="question-meta row between"><span class="pill">${block(q.block).title}</span><span class="eyebrow muted">${typeNames[q.type]}</span></div><p class="small muted">${esc(lesson.title)}</p><h1 id="question-heading">${esc(q.prompt)}</h1>
       ${q.passage?`<div class="passage" lang="en">${esc(q.passage)}</div>`:''}
-      ${audio?`<div class="audio-panel"><div class="row"><button class="btn" data-action="speak" data-value="1" aria-label="Прослушать образец">${icon('volume')} Слушать</button><button class="btn secondary" data-action="speak" data-value="0.75">Медленнее</button>${q.type==='listen'&&!test?'<button class="hint-btn" data-action="transcript">Нет звука?</button>':''}</div><p class="small muted" style="margin-top:12px">${q.type==='listen'?'Нажмите для воспроизведения. Голос зависит от iOS и установленных языков.':'Оценка — по совпадению слов, не по акценту. Микрофон может требовать интернет.'}</p><p id="speech-status" class="small" role="status"></p></div>`:''}
+      ${audio?`<div class="audio-panel"><div class="row"><button class="btn" data-action="speak" data-value="1" aria-label="Прослушать образец">${icon('volume')} Слушать</button><button class="btn secondary" data-action="speak" data-value="0.75">Медленнее</button>${(q.type==='listen'||q.audioText)&&!test?'<button class="hint-btn" data-action="transcript">Нет звука?</button>':''}</div><p class="small muted" style="margin-top:12px">${q.type==='speak'?'Оценка — по совпадению слов, не по акценту. Микрофон может требовать интернет.':'Нажмите для воспроизведения. Голос зависит от iOS и установленных языков.'}</p><p id="speech-status" class="small" role="status"></p></div>`:''}
       <div class="answer-area">${q.type==='choice'?`<div class="options" role="group" aria-label="Варианты ответа">${options.map((o,i)=>`<button class="option ${s.choice===o?'selected':''} ${locked&&o===q.answer?'correct':''} ${locked&&s.choice===o&&!s.result.correct?'wrong':''}" data-action="choice" data-value="${i}" aria-pressed="${s.choice===o}" ${locked?'disabled':''}><span class="letter">${String.fromCharCode(65+i)}</span><span>${esc(o)}</span></button>`).join('')}</div>`:q.type==='order'?`<div class="token-answer" aria-label="Ваше предложение">${s.tokens.length?s.tokens.map((id,i)=>{const token=words.find(w=>w.id===id);return token?`<button class="token" data-action="unword" data-value="${i}" aria-label="Убрать слово ${esc(token.word)}" ${locked?'disabled':''}>${esc(token.word)}</button>`:'';}).join(''):'<span class="muted small">Нажимайте на слова в нужном порядке</span>'}</div><div class="tokens" aria-label="Слова">${words.filter(w=>!s.tokens.includes(w.id)).map(w=>`<button class="token" data-action="word" data-value="${w.id}" ${locked?'disabled':''}>${esc(w.word)}</button>`).join('')}</div>`:`<label class="sr-only" for="answer-input">Ваш ответ на английском</label><textarea id="answer-input" lang="en" maxlength="2000" placeholder="Ваш ответ на английском…" autocapitalize="off" autocomplete="off" spellcheck="false" ${locked?'disabled':''}>${esc(s.answer)}</textarea>${q.type==='speak'&&!locked?`<button class="btn secondary full" data-action="recognize" style="margin-top:12px">${icon('mic')} Произнести фразу</button><p class="small muted" style="margin-top:10px">Если микрофон недоступен: произнесите вслух, затем напечатайте фразу по памяти. Это самопроверка.</p>`:''}`}</div>
-      ${s.hints?`<div class="hint-box" role="status"><strong>Подсказка ${s.hints}/3 · максимум 50%</strong><p style="margin-top:7px">${s.hints===1?esc(q.hint):s.hints===2?`Начало ответа: <strong lang="en">${esc(partial(q.answer))}…</strong>`:`<strong lang="en">${esc(q.answer)}</strong><br>${esc(q.explanation)}`}</p></div>`:''}
+      ${s.hints?`<div class="hint-box" role="status"><strong>Подсказка ${s.hints}/3 · максимум 50%</strong><p style="margin-top:7px">${s.hints===1?esc(q.hint):s.hints===2?`Начало ответа: <strong lang="en">${esc(partial(q.answer))}…</strong>`:`${q.audioText?`Текст записи: <span lang="en">${esc(q.audioText)}</span><br>`:''}<strong lang="en">${esc(q.answer)}</strong><br>${esc(q.explanation)}`}</p></div>`:''}
+      ${!test&&!locked?`<div class="lesson-help"><button class="hint-btn" data-action="theory-hint">${icon('book')} Вспомнить правило · как подсказка</button>${s.showTheory?theoryContent(lesson):''}</div>`:''}
       ${locked?resultView(q,s):`<div class="question-actions"><button class="btn full" id="check-button" data-action="check" ${hasAnswer(s,q)?'':'disabled'}>Проверить ${icon('arrow')}</button>${test?'<p class="small muted" style="text-align:center">В тесте подсказки недоступны.</p>':`<button class="hint-btn" data-action="hint" ${s.hints>=3?'disabled':''}>${icon('bulb')} ${s.hints?'Следующая подсказка':'Мне нужна подсказка'}${s.hints>=3?' · показан полный разбор':''}</button>`}${audio&&test?'<button class="hint-btn" data-action="audio-unavailable">Звук не воспроизводится</button>':''}</div>`}</article><p class="footer-note">${storageOK?'Прогресс сохраняется автоматически':'Сохранение недоступно — экспортируйте профиль'}</p></main>`;
     }
     function partial(answer) { const a=answer.split(' '); return a.length>1?a.slice(0,Math.max(1,Math.floor(a.length/3))).join(' '):answer.slice(0,Math.max(1,Math.ceil(answer.length/3))); }
     function hasAnswer(s,q) {return q.type==='choice'?s.choice!==null:q.type==='order'?s.tokens.length===q.answer.split(' ').length:!!s.answer.trim();}
     function resultView(q,s) {
       const r=s.result, test=['exam','placement'].includes(s.mode);
-      return `<section class="result ${r.correct?'':'fail'}" tabindex="-1" id="answer-result" aria-labelledby="result-heading"><h3 id="result-heading">${icon(r.correct?'check':'bulb')} ${r.correct?(s.hints?'Верно, с поддержкой':'Отлично! Всё верно.'):'Почти. Разберёмся вместе.'}</h3>${!r.correct?`<p>Ваш ответ: ${esc(r.answer)}</p>`:''}<p class="answer" lang="en">${esc(q.answer)}</p><p>${esc(q.explanation)}</p><p class="small">${test?(s.mode==='placement'?'Это ответ для определения уровня; учебный прогресс не меняется.':'Ответ учтён в результате экзамена.'):(r.correct?(s.hints?'Засчитано 50%. Вернёмся к заданию через день.':'Засчитано 100%. Следующее повторение: '+new Date(state.records[q.id].due).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+'.'):'Задание требует закрепления. Оно вернётся через день.')}</p><button class="btn full" data-action="next">${s.mode!=='placement'&&s.index+1===s.ids.length?'Итоги занятия':'Дальше'} ${icon('arrow')}</button></section>`;
+      const lesson=lessonById[q.lessonId],difference=!r.correct?C.answerDifference(q,r.answer):null;
+      return `<section class="result ${r.correct?'':'fail'}" tabindex="-1" id="answer-result" aria-labelledby="result-heading"><h3 id="result-heading">${icon(r.correct?'check':'bulb')} ${r.correct?(s.hints?'Верно, с поддержкой':'Отлично! Всё верно.'):'Есть ошибка. Разберём по шагам.'}</h3>${!r.correct?`<p><strong>Ваш ответ:</strong> ${esc(r.answer)}</p>`:''}<p class="small"><strong>Учебный эталон:</strong></p><p class="answer" lang="en">${esc(q.answer)}</p><p><strong>Почему здесь так:</strong> ${esc(q.explanation)}</p>${!r.correct?`${difference?`<p><strong>Где начинается отличие:</strong> позиция ${difference.position}. ${difference.actual?`В вашем ответе «${esc(difference.actual)}».`:'На этом месте ответ обрывается.'} ${difference.expected?`В эталоне «${esc(difference.expected)}».`:'В эталоне предложение уже закончено.'} ${q.type==='order'?'Проверьте порядок слов.':'Это сравнение с учебной формулировкой, а не утверждение, что любые другие переводы невозможны.'}</p>`:'<p>В этом задании выбранный вариант не выражает нужное значение или не соответствует конструкции. Сопоставьте объяснение выше с правилом ниже.</p>'}<p><strong>Правило:</strong> ${esc(lesson.rule)}</p><p><strong>Как применить:</strong> ${esc(lesson.use)}</p><p class="lesson-pattern">${esc(lesson.pattern)}</p><p><strong>С чем не путать:</strong> ${esc(lesson.avoid)}</p><div class="lesson-example"><p lang="en">${esc(lesson.examples[0].en)}</p><p class="small">${esc(lesson.examples[0].ru)}</p></div>`:''}<details class="lesson-help"><summary>Перечитать весь урок с примерами</summary>${theoryContent(lesson)}</details><p class="small">${test?(s.mode==='placement'?'Диагностика не отмечает тему пройденной и не добавляет её в повторение.':'Ответ учтён в результате экзамена.'):(r.correct?(s.hints?'Засчитано 50%. Для полного закрепления ответьте без помощи.':'Засчитано 100%. Следующее повторение: '+new Date(state.records[q.id].due).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+'.'):'Задание требует закрепления. После завершения урока оно появится в повторении через день.')}</p><button class="btn full" data-action="next">${s.mode!=='placement'&&s.index+1===s.ids.length?'Итоги занятия':'Дальше'} ${icon('arrow')}</button></section>`;
     }
     function answerValue(s,q) {return q.type==='choice'?s.choice:q.type==='order'?s.tokens.map(id=>q.answer.split(' ')[id]).join(' '):s.answer.trim();}
     let audioContext=null;
@@ -276,12 +296,13 @@
         const candidate=placementPool(level,s.ids)[0];
         s.ids.push(candidate.id);
       } else if(s.index+1>=s.ids.length){completeSession();return;}
-      s.index++;s.hints=0;s.answer='';s.choice=null;s.tokens=[];s.result=null;save();render();$('question-heading')?.setAttribute('tabindex','-1');$('question-heading')?.focus({preventScroll:true});
+      s.index++;s.hints=0;s.answer='';s.choice=null;s.tokens=[];s.result=null;s.showTheory=false;save();render();$('question-heading')?.setAttribute('tabindex','-1');$('question-heading')?.focus({preventScroll:true});
     }
     function completeSession() {
       const s=state.session;if(!s)return;
       const total=s.mode==='placement'?s.adaptive.answered:s.ids.length,score=Math.round(s.correct/total*100);
       finished={mode:s.mode,total,correct:s.correct,score,level:s.level,passed:score>=80};
+      if(s.lessonId){const lesson=lessonById[s.lessonId];C.finishLesson(state,lesson);finished.lessonId=lesson.id;finished.weakIds=s.ids.filter(id=>state.records[id]?.weak);}
       if(s.mode==='placement') {state.level=s.adaptive.result||LEVELS[Math.min(5,s.adaptive.level)];state.placement={level:state.level,at:Date.now()};levelFilter=state.level;finished.level=state.level;}
       if(s.mode==='exam') {
         state.exams[s.level]={score,best:Math.max(score,state.exams[s.level]?.best??state.exams[s.level]?.score??0),at:Date.now()};
@@ -291,6 +312,10 @@
     }
     function finishedView() {
       const f=finished, placement=f.mode==='placement', exam=f.mode==='exam';
+      if(f.lessonId){
+        const l=lessonById[f.lessonId],next=L.find(x=>x.level===l.level&&x.block===l.block&&!done(x));
+        return `<section class="card score-card"><span class="eyebrow muted">ТЕОРИЯ И ПЯТЬ ЗАДАНИЙ ЗАВЕРШЕНЫ</span><div class="score-circle" style="margin-top:25px">${f.score}%</div><h1>${esc(l.title)}</h1><p>Верно ${f.correct} из 5. Прогресс урока с учётом подсказок: ${pct(l.questionIds.map(id=>byId[id]))}%. Урок пройден и теперь доступен в тестах по знакомому материалу. «Пройден» означает, что вы разобрали теорию и ответили на все задания, а не обязательно освоили всё без ошибок.</p>${f.weakIds.length?`<p class="info">Нужно закрепить: ${counted(f.weakIds.length,['задание','задания','заданий'])} после ошибок или помощи. Можно повторить сейчас или вернуться по расписанию.</p><button class="btn full" data-action="retry-errors">Разобрать и перерешать слабые места</button>`:'<p>Все пять заданий выполнены без подсказок. Дальше — повторение по расписанию.</p>'}<div class="lesson-actions">${next?`<button class="btn ${f.weakIds.length?'secondary':''} full" data-action="open-lesson" data-value="${next.id}">Следующий урок в разделе ${icon('arrow')}</button>`:''}<button class="btn ghost full" data-action="open-lesson" data-value="${l.id}">Перечитать и пройти урок заново</button><button class="btn ghost full" data-action="nav" data-value="review">Тест по пройденному</button><button class="btn ghost full" data-action="block" data-value="${l.block}" data-level="${l.level}">К урокам раздела</button></div></section>`;
+      }
       return `<section class="card score-card"><span class="eyebrow muted">${placement?'ОТПРАВНАЯ ТОЧКА НАЙДЕНА':exam?'ЭКЗАМЕН ЗАВЕРШЁН':'ЕЩЁ ОДИН ШАГ ВПЕРЁД'}</span><div class="score-circle" style="margin-top:25px">${placement?f.level:f.score+'%'}</div><h1>${placement?`Ваш старт — ${f.level}`:exam?(f.passed?'Новый рубеж взят!':'У вас есть точка роста.'):'Сегодня вы стали увереннее.'}</h1><p>${placement?`Это ориентировочная оценка для выбора упражнений, не официальный CEFR-тест. ${f.total} вопросов, ${f.correct} верных. Если уровень окажется неудобным, измените его в профиле.`:exam?(f.passed?(f.level==='C2'?'Вы прошли экзамен C2 внутри курса. Для свободного владения продолжайте реальную разговорную и письменную практику.':`Экзамен ${f.level} сдан. Теперь рекомендуем ${f.next}. Прежние темы остаются доступны.`):`Верно ${f.correct} из ${f.total}. Нужно не меньше 15 из 18. Потренируйте слабые места и попробуйте снова.`):`Верно ${f.correct} из ${f.total}. Ответы с подсказкой вернутся для закрепления, а чистые — по расписанию повторений.`}</p><button class="btn full" data-action="nav" data-value="${placement?'learn':'home'}">${placement?'Начать мой путь':'На главную'} ${icon('arrow')}</button><button class="btn ghost full" data-action="nav" data-value="${exam&&!f.passed?'learn':'profile'}">${exam&&!f.passed?'Продолжить обучение':'Посмотреть прогресс'}</button></section>`;
     }
     function mediaReduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -302,7 +327,7 @@
     function speak(rate) {
       stopVoice();
       if(!('speechSynthesis' in window)){toast('Синтез речи недоступен. Используйте «Нет звука?» для текстовой практики.');return;}
-      const utterance=new SpeechSynthesisUtterance(current().answer);utterance.lang='en-GB';utterance.rate=rate;
+      const utterance=new SpeechSynthesisUtterance(current().audioText||current().answer);utterance.lang='en-GB';utterance.rate=rate;
       const voices=speechSynthesis.getVoices();utterance.voice=voices.find(v=>v.lang==='en-GB')||voices.find(v=>v.lang.startsWith('en'))||null;
       const status=$('speech-status');if(status)status.textContent='Готовим голос…';
       utterance.onstart=()=>{clearTimeout(speechTimer);if(status)status.textContent='Слушайте…';};
@@ -324,7 +349,7 @@
     function audioFallback() {
       const s=state.session;if(!s||s.result)return;
       if(['exam','placement'].includes(s.mode)) {
-        const q=current(),replace=shuffle(Q.filter(x=>x.level===q.level&&['grammar','reading'].includes(x.block)&&!s.ids.includes(x.id)))[0];
+        const q=current(),pool=s.mode==='exam'?learned():Q,replace=shuffle(pool.filter(x=>x.level===q.level&&['grammar','reading'].includes(x.block)&&!s.ids.includes(x.id)))[0];
         if(replace){s.ids[s.index]=replace.id;s.answer='';s.choice=null;s.tokens=[];s.hints=0;save();render();toast('Аудиозадание заменено равноуровневым текстовым.');}return;
       }
       s.hints=3;save();render(false);toast('Показан текст. Задание будет засчитано максимум на 50%.');
@@ -338,8 +363,8 @@
     $('import-file').onchange=async e=>{
       const file=e.target.files[0];e.target.value='';if(!file)return;
       if(file.size>15*1024*1024){toast('Файл слишком большой (максимум 15 МБ).');return;}
-      try{const parsed=JSON.parse(await file.text());if(!C.validateState(parsed,Q))throw new Error('schema');
-        confirm('Восстановить профиль?', 'Текущие данные будут заменены импортированными. Сначала экспортируйте текущий профиль, если он вам нужен.',()=>{stopVoice();damagedSave=false;state=parsed;save();applyTheme();levelFilter=state.level||'A1';detail=null;view='profile';render();toast('Профиль восстановлен.');});
+      try{const parsed=JSON.parse(await file.text());if(!C.validateState(parsed,Q,L))throw new Error('schema');
+        confirm('Восстановить профиль?', 'Текущие данные будут заменены импортированными. Сначала экспортируйте текущий профиль, если он вам нужен.',()=>{stopVoice();damagedSave=false;state=C.migrate(parsed);save();applyTheme();levelFilter=state.level||'A1';detail=null;view='profile';render();toast('Профиль восстановлен.');});
       }catch(_){toast('Не удалось прочитать профиль. Нужен JSON-файл English Path версии 1.');}
     };
     $('app').addEventListener('input',e=>{
@@ -359,9 +384,14 @@
       if(action==='level'){levelFilter=value;render(false);return;}
       if(action==='block'){detail=value;levelFilter=target.dataset.level||levelFilter;view='learn';render();return;}
       if(action==='back-block'){detail=null;render();return;}
-      if(action==='lesson'){start('lesson',lessonList(value),levelFilter);return;}
-      if(action==='single'){const q=byId[value];start('lesson',[q],q.level);return;}
-      if(action==='daily'){start('daily',dailyList());return;}
+       if(action==='lesson'){openLesson(nextLesson(levelFilter,value)?.id);return;}
+       if(action==='open-lesson'){openLesson(value);return;}
+       if(action==='new-lesson'){openLesson(nextLesson()?.id);return;}
+       if(action==='single'){const q=byId[value];if(done(lessonById[q.lessonId]))start('review',[q],q.level);else openLesson(q.lessonId);return;}
+       if(action==='daily'){if(learned().length)start('daily',dailyList());else openLesson(nextLesson()?.id);return;}
+       if(action==='learned-test'){start('review',shuffle(learned()).slice(0,12));return;}
+       if(action==='learned-block'){start('review',shuffle(learned().filter(q=>q.block===value&&q.level===levelFilter)).slice(0,12),levelFilter);return;}
+       if(action==='retry-errors'&&finished?.weakIds){start('review',finished.weakIds.map(id=>byId[id]),finished.level);return;}
       if(action==='review'){start('review',due().slice(0,12));return;}
       if(action==='weak'){start('review',shuffle(weak()).slice(0,12));return;}
       if(action==='exam'){startExam();return;}
@@ -372,11 +402,14 @@
       if(action==='history'){view='history';historyPage=0;render();return;}
       if(action==='history-page'){historyPage+=Number(value);render();return;}
       if(action==='install'){if(installedPrompt){await installedPrompt.prompt();installedPrompt=null;render(false);}return;}
-      const s=state.session;if(!s||view!=='session')return;
+       const s=state.session;if(!s||view!=='session')return;
+       if(action==='theory-ready'){const id=current().lessonId;state.lessons[id]={...state.lessons[id],readAt:state.lessons[id]?.readAt||Date.now()};s.theoryFor=id;save();render();$('question-heading')?.setAttribute('tabindex','-1');$('question-heading')?.focus({preventScroll:true});return;}
+       if(needsTheory(s,current()))return;
       if(action==='next'){nextQuestion();return;}
       if(action==='speak'){speak(Number(value));return;}
       if(action==='audio-unavailable'||action==='transcript'){audioFallback();return;}
-      if(s.result)return;
+       if(s.result)return;
+       if(action==='theory-hint'){s.hints=Math.max(1,s.hints);s.showTheory=!s.showTheory;save();render(false);return;}
       if(action==='choice'){s.choice=optionList(current())[Number(value)];save();render(false);return;}
       if(action==='word'){const id=Number(value);if(!s.tokens.includes(id))s.tokens.push(id);save();render(false);return;}
       if(action==='unword'){s.tokens.splice(Number(value),1);save();render(false);return;}

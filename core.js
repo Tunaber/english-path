@@ -19,7 +19,7 @@
   }
   function blank() {
     return { version: 1, name: '', level: null, theme: 'system', sound: false,
-      records: {}, history: [], activity: {}, seconds: 0, exams: {}, session: null,
+      records: {}, lessons: {}, history: [], activity: {}, seconds: 0, exams: {}, session: null,
       created: Date.now(), placement: null };
   }
   function recordAnswer(previous, correct, hints, now = Date.now()) {
@@ -66,7 +66,27 @@
     if (s.level >= LEVELS.length) return { ...s, done: true, result: 'C2' };
     return s;
   }
-  function validateState(s, questions) {
+  function migrate(s) {
+    // Additive migration: retain every legacy answer, draft and score.
+    return { ...s, lessons: s.lessons || {} };
+  }
+  function learnedQuestions(questions, lessons, state) {
+    const completed = new Set(lessons.filter(l => state.lessons?.[l.id]?.completedAt).map(l => l.id));
+    return questions.filter(q => completed.has(q.lessonId));
+  }
+  function finishLesson(state, lesson, now = Date.now()) {
+    const old = state.lessons[lesson.id] || {};
+    state.lessons[lesson.id] = { ...old, readAt: old.readAt || now, completedAt: now, runs: (old.runs || 0) + 1 };
+  }
+  function answerDifference(question, answer) {
+    if (question.type === 'choice') return null;
+    const expected = normalize(question.answer).split(' '), actual = normalize(answer).split(' ');
+    let i = 0;
+    while (i < expected.length && expected[i] === actual[i]) i++;
+    if (i === expected.length && i === actual.length) return null;
+    return { position: i + 1, expected: expected[i] || null, actual: actual[i] || null };
+  }
+  function validateState(s, questions, lessons) {
     if (!s || s.version !== 1 || typeof s.name !== 'string' || s.name.length > 60 ||
       !(s.level === null || LEVELS.includes(s.level)) || !['system', 'dark', 'light'].includes(s.theme) ||
       !Number.isFinite(s.seconds) || s.seconds < 0 || !Number.isFinite(s.created) ||
@@ -74,6 +94,15 @@
       !s.activity || typeof s.activity !== 'object' || Array.isArray(s.activity) ||
       !s.exams || typeof s.exams !== 'object' || Array.isArray(s.exams)) return false;
     const ids = new Set(questions.map(q => q.id));
+    const lessonIds = lessons ? new Set(lessons.map(l => l.id)) : null;
+    if (s.lessons !== undefined) {
+      if (!s.lessons || typeof s.lessons !== 'object' || Array.isArray(s.lessons)) return false;
+      for (const [id, l] of Object.entries(s.lessons)) {
+        if ((lessonIds && !lessonIds.has(id)) || !l || !Number.isFinite(l.readAt) || l.readAt <= 0 ||
+          (l.completedAt !== undefined && (!Number.isFinite(l.completedAt) || l.completedAt < l.readAt)) ||
+          (l.runs !== undefined && (!Number.isInteger(l.runs) || l.runs < 1))) return false;
+      }
+    }
     for (const [id, r] of Object.entries(s.records)) {
       if (!ids.has(id) || !r || ![0, 0.5, 1].includes(r.credit) ||
         !Number.isInteger(r.stage) || r.stage < -1 || r.stage > 4 || typeof r.weak !== 'boolean' ||
@@ -103,17 +132,21 @@
       if (new Set(a.tokens).size !== a.tokens.length || a.tokens.some(t => t >= current.answer.split(' ').length) ||
         (a.choice !== null && !current.options?.includes(a.choice)) ||
         (['exam', 'placement'].includes(a.mode) && a.hints !== 0)) return false;
-      if (a.mode === 'placement' && (!a.adaptive || !Number.isInteger(a.adaptive.level) || a.adaptive.level < 0 || a.adaptive.level > 6 ||
+       if (a.mode === 'placement' && (!a.adaptive || !Number.isInteger(a.adaptive.level) || a.adaptive.level < 0 || a.adaptive.level > 6 ||
         !Number.isInteger(a.adaptive.answered) || typeof a.adaptive.recovery !== 'boolean' ||
         !Number.isInteger(a.adaptive.extra) || a.adaptive.extra < 0 || a.adaptive.extra > 3 ||
         !Number.isInteger(a.adaptive.hits) || a.adaptive.hits < 0 || a.adaptive.hits > a.adaptive.extra ||
         a.adaptive.answered !== a.index + (a.result ? 1 : 0) ||
         (a.adaptive.level === 6 && (!a.adaptive.done || a.adaptive.result !== 'C2')) ||
-        (a.adaptive.done && (!a.result || !LEVELS.includes(a.adaptive.result))))) return false;
+         (a.adaptive.done && (!a.result || !LEVELS.includes(a.adaptive.result))))) return false;
+      if (a.lessonId !== undefined && (a.mode !== 'lesson' || !lessonIds?.has(a.lessonId) ||
+        !lessons.find(l => l.id === a.lessonId).questionIds.every((id, i) => a.ids[i] === id) || a.ids.length !== 5)) return false;
+      if (a.theoryFor !== undefined && a.theoryFor !== null && !lessonIds?.has(a.theoryFor)) return false;
+      if (a.showTheory !== undefined && typeof a.showTheory !== 'boolean') return false;
     }
     return true;
   }
-  const api = { LEVELS, DAY, INTERVALS, normalize, accepts, localDay, blank, recordAnswer, progress, streak, longestStreak, placementStep, validateState };
+  const api = { LEVELS, DAY, INTERVALS, normalize, accepts, localDay, blank, migrate, learnedQuestions, finishLesson, answerDifference, recordAnswer, progress, streak, longestStreak, placementStep, validateState };
   if (typeof module !== 'undefined') module.exports = api;
   root.EnglishCore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
