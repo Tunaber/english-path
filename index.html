@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="English Path">
+  <meta name="description" content="Английский A1–C2 в своём ритме: 444 упражнения, интервальное повторение и ежедневная практика. Без регистрации, работает офлайн.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <title>English Path — английский в своём ритме</title>
+  <style>
+    :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--bg:#f5f7fb;--card:#fff;--ink:#17243c;--muted:#637087;--line:#e7ebf2;--blue:#2b5ed9;--blue-soft:#edf2ff;--green:#10745d;--green-soft:#e5f6ef;--orange:#99551a;--orange-soft:#fff1df;--violet:#764dbd;--violet-soft:#f1ebff;--red:#b53c4b;--shadow:0 6px 26px #233c6110;--radius:24px;color-scheme:light}
+    :root[data-theme=dark]{--bg:#111827;--card:#1b2639;--ink:#eff4ff;--muted:#a0aec4;--line:#303c50;--blue:#759dff;--blue-soft:#253656;--green:#72dbb7;--green-soft:#1d3d37;--orange:#f1bb78;--orange-soft:#403429;--violet:#c3a2ff;--violet-soft:#362e4c;--red:#ff9aa8;--shadow:0 8px 26px #0002;color-scheme:dark}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55;-webkit-tap-highlight-color:transparent}button,input,textarea,select{font:inherit}button,a,input,select{touch-action:manipulation}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:4px}button{color:inherit}a{color:var(--blue)}h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.18;letter-spacing:-1.3px;font-weight:750}h2{font-size:22px;letter-spacing:-.6px;line-height:1.3}h3{font-size:17px;line-height:1.35}small,.small{font-size:12px}svg{width:24px;height:24px;flex-shrink:0;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.muted{color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:1.8px;font-weight:750;text-transform:uppercase}.row{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.grow{flex:1;min-width:0}.stack{display:grid;gap:16px}.section-title{margin:28px 0 15px}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:12px 20px;border:0;border-radius:15px;font-weight:650;font-size:15px;transition:transform .15s,background .2s;background:var(--blue);color:#fff;text-decoration:none}.btn:active{transform:scale(.97)}:root[data-theme=dark] .btn:not(.secondary):not(.ghost):not(.danger){color:#102046}.btn.secondary{background:var(--blue-soft);color:var(--blue)}.btn.ghost{color:var(--muted);background:transparent;border:1px solid var(--line)}.btn.danger{background:var(--orange-soft);color:var(--red)}.btn.full{width:100%}.icon-btn{display:grid;place-items:center;min-width:46px;min-height:46px;border:1px solid var(--line);border-radius:15px;background:var(--card)}.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;background:var(--blue-soft);color:var(--blue);padding:5px 11px;font-size:12px;font-weight:650}.pill.green{background:var(--green-soft);color:var(--green)}.pill.orange{background:var(--orange-soft);color:var(--orange)}.block-icon{width:49px;height:49px;display:grid;place-items:center;border-radius:16px;background:var(--blue-soft);color:var(--blue);flex-shrink:0}.block-icon.orange{background:var(--orange-soft);color:var(--orange)}.block-icon.green{background:var(--green-soft);color:var(--green)}.block-icon.violet{background:var(--violet-soft);color:var(--violet)}.progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden}.progress>span{display:block;height:100%;border-radius:99px;background:var(--blue);transition:width .5s}.app-shell{max-width:1080px;margin:auto;padding:calc(24px + env(safe-area-inset-top)) 28px calc(110px + env(safe-area-inset-bottom))}.topbar{margin-bottom:32px}.brand{font-weight:750;letter-spacing:-.7px;font-size:20px;gap:9px}.brand-mark{background:var(--blue);color:#fff;width:35px;height:35px;border-radius:12px;display:grid;place-items:center}.brand-mark svg{width:25px;height:25px}.tagline{font-size:11px;letter-spacing:1px;color:var(--muted)}.screen{animation:appear .24s ease}.greeting{margin-bottom:24px}.greeting p{margin-top:8px}.hero{position:relative;background:#285cdd;color:white;border:0;overflow:hidden;padding:32px;border-radius:28px;min-height:275px;box-shadow:0 12px 32px #3268ed25;isolation:isolate}.hero:after{content:"";position:absolute;z-index:-1;width:310px;height:310px;border:1px solid #ffffff24;border-radius:50%;right:-65px;top:-85px;box-shadow:0 0 0 45px #ffffff08,0 0 0 90px #ffffff06}.hero .eyebrow{color:#c6d9ff}.hero h2{font-size:35px;line-height:1.15;letter-spacing:-1px;margin:17px 0 13px;max-width:390px}.hero p{color:#e0eaff;max-width:360px;font-size:14px}.hero .btn{background:#d9f99d;color:#233b22;margin-top:24px}.hero-badge{position:absolute;right:36px;bottom:40px;width:98px;height:98px;border:1px solid #ffffff45;border-radius:28px;background:#ffffff16;display:grid;place-items:center;transform:rotate(9deg);backdrop-filter:blur(4px)}.hero-badge svg{width:57px;height:57px;stroke-width:1.3}.dashboard-grid{display:grid;grid-template-columns:1.65fr 1fr;gap:20px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.metric{padding:18px;border-radius:20px}.metric .value{font-size:27px;font-weight:750;letter-spacing:-1px;margin-top:8px}.metric .label{font-size:12px;color:var(--muted)}.metric svg{width:20px;height:20px;color:var(--blue)}.today-card{display:flex;flex-direction:column;gap:18px}.today-card h3{margin-top:8px}.today-steps{display:grid;gap:17px;flex:1}.step{display:flex;gap:12px;align-items:flex-start;font-size:14px}.step .dot{width:25px;height:25px;flex-shrink:0;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:11px;font-weight:700}.step p{font-size:12px;color:var(--muted);margin-top:3px}.blocks{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.block{display:block;text-align:left;width:100%;transition:transform .18s,border-color .18s}.block:hover{border-color:var(--blue);transform:translateY(-2px)}.block h3{margin:15px 0 6px}.block .note{font-size:12px;color:var(--muted);min-height:38px;margin-bottom:18px}.block .progress{height:5px;margin:11px 0}.block .footer{font-size:11px;color:var(--muted)}.tabs{position:fixed;z-index:20;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:9px max(16px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;justify-content:center;gap:30px}.tab{border:0;background:none;min-width:90px;min-height:51px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:12px;font-weight:600;color:var(--muted);border-radius:14px}.tab.active{color:var(--blue);background:var(--blue-soft)}.tab svg{width:22px;height:22px}.tab .count{background:var(--blue);color:white;border-radius:99px;min-width:18px;height:18px;font-size:10px;display:grid;place-items:center}.chips{display:flex;gap:8px;overflow:auto;padding:4px 2px 10px;scrollbar-width:none}.chip{border:1px solid var(--line);background:var(--card);min-height:44px;min-width:53px;padding:9px 16px;border-radius:14px;white-space:nowrap;font-size:13px;font-weight:600}.chip.active{background:var(--blue);color:white;border-color:var(--blue)}.info{padding:15px 17px;border-radius:16px;background:var(--blue-soft);color:var(--blue);font-size:13px;line-height:1.6}.info.warn{background:var(--orange-soft);color:var(--orange)}.list{display:grid;gap:10px}.list-row{padding:17px;border:1px solid var(--line);border-radius:18px;background:var(--card);width:100%;text-align:left}.list-row .meta{font-size:12px;color:var(--muted);margin-top:4px}.list-row .end{color:var(--muted);font-size:12px;flex-shrink:0}.list-row .end svg{width:19px;height:19px}.subtopic{padding:16px 0;border-bottom:1px solid var(--line)}.subtopic:last-child{border-bottom:0}.exam-card{margin-top:24px;background:var(--card);border:1px dashed var(--blue);border-radius:22px;padding:22px}.exam-card p{margin:9px 0 17px;font-size:13px;color:var(--muted)}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}.profile-head{padding-bottom:25px}.avatar{width:66px;height:66px;border-radius:23px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:29px;font-weight:750}.ring{width:100px;height:100px;position:relative;display:grid;place-items:center;flex-shrink:0;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--line) 0);border-radius:50%}.ring:before{content:"";position:absolute;inset:8px;background:var(--card);border-radius:50%}.ring strong{position:relative;font-size:22px}.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.stat-grid strong{font-size:24px}.stat-grid p{font-size:12px;color:var(--muted)}.activity{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;margin:18px 0 10px}.activity span{aspect-ratio:1;border-radius:5px;background:var(--line)}.activity .a1{background:#b6cdfb}.activity .a2{background:#7fa8f7}.activity .a3{background:#3268ed}.activity .a4{background:#2249ae}.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:17px}.badge{background:var(--bg);padding:15px 7px;text-align:center;border-radius:17px;filter:grayscale(1);opacity:.5;font-size:11px}.badge.earned{filter:none;opacity:1}.badge svg{display:block;margin:0 auto 9px;color:var(--orange)}.field{display:grid;gap:7px;margin:18px 0}.field label{font-size:12px;font-weight:650;color:var(--muted)}input,textarea,select{width:100%;min-height:51px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);color:var(--ink);font-size:16px}textarea{resize:vertical;min-height:100px}.settings-row{padding:16px 0;border-bottom:1px solid var(--line)}.settings-row select{width:auto;min-width:125px;font-size:14px}.toggle{width:50px;height:30px;min-height:44px;border:0;background:transparent;position:relative}.toggle:before{content:"";position:absolute;inset:8px 0 6px;border-radius:20px;background:var(--line)}.toggle:after{content:"";position:absolute;width:22px;height:22px;top:12px;left:4px;border-radius:50%;background:var(--muted);transition:transform .2s}.toggle.on:before{background:var(--blue-soft)}.toggle.on:after{background:var(--blue);transform:translateX(20px)}.empty{text-align:center;padding:35px 20px}.empty .block-icon{margin:0 auto 18px}.empty p{color:var(--muted);font-size:14px;margin:10px 0 20px}.session-shell{max-width:720px;margin:auto;min-height:100dvh;padding:calc(18px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom))}.session-top{margin-bottom:24px}.session-progress{margin:18px 0 24px}.question-meta{margin-bottom:17px}.question h1{font-size:25px;line-height:1.4;letter-spacing:-.5px;margin:15px 0 23px}.passage{font-size:17px;line-height:1.85;background:var(--bg);border-radius:17px;padding:19px;margin-bottom:22px;white-space:pre-line}.options{display:grid;gap:11px}.option{display:flex;align-items:center;gap:12px;min-height:60px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);padding:15px;text-align:left;font-size:16px}.option .letter{display:grid;place-items:center;width:27px;height:27px;border:1px solid var(--line);border-radius:9px;font-size:11px;flex-shrink:0;color:var(--muted)}.option.selected{border-color:var(--blue);background:var(--blue-soft)}.option.selected .letter{background:var(--blue);color:#fff;border-color:var(--blue)}.option.correct{border-color:var(--green);background:var(--green-soft)}.option.wrong{border-color:var(--red)}.audio-panel{background:var(--blue-soft);padding:19px;border-radius:18px;margin-bottom:22px}.audio-panel .btn{min-height:47px}.audio-panel .row{flex-wrap:wrap}.answer-area{margin-bottom:18px}.token-answer{min-height:95px;background:var(--bg);border:1.5px dashed var(--line);border-radius:17px;padding:13px;display:flex;align-content:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:17px}.tokens{display:flex;flex-wrap:wrap;gap:8px;min-height:55px}.token{min-height:43px;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:8px 12px;font-size:15px;box-shadow:0 2px 0 var(--line)}.hint-box{border-radius:16px;padding:16px;background:var(--orange-soft);color:var(--orange);font-size:14px;margin-top:14px}.question-actions{display:grid;gap:12px;margin-top:22px}.hint-btn{background:transparent;color:var(--muted);font-size:13px;border:0;min-height:44px}.result{border-radius:20px;padding:22px;margin-top:22px;background:var(--green-soft);color:var(--green);animation:appear .25s}.result.fail{background:var(--orange-soft);color:var(--orange)}.result h3{margin-bottom:10px}.result p{font-size:14px;margin:8px 0}.result .answer{font-size:18px;font-weight:650;overflow-wrap:anywhere}.result .btn{margin-top:18px}.score-card{text-align:center;padding:40px 24px}.score-circle{width:125px;height:125px;border-radius:50%;margin:0 auto 25px;display:grid;place-items:center;font-size:38px;letter-spacing:-2px;font-weight:750;background:var(--green-soft);color:var(--green)}.score-card h1{font-size:29px}.score-card p{margin:15px auto 24px;max-width:450px;color:var(--muted)}.score-card .btn{margin:5px}.toast{position:fixed;bottom:calc(93px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:100;background:var(--ink);color:var(--card);padding:13px 20px;border-radius:16px;box-shadow:var(--shadow);width:max-content;max-width:calc(100% - 32px);font-size:13px;animation:appear .2s}.banner{position:relative;background:var(--orange-soft);color:var(--orange);padding:13px 18px;font-size:13px;display:flex;align-items:center;gap:12px;justify-content:center}.banner[hidden]{display:none}.banner button{font-size:12px;min-height:40px;padding:7px 12px}.offline-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-right:5px}.footer-note{text-align:center;color:var(--muted);font-size:11px;margin:30px 0 0}.install-box{display:flex;gap:14px;margin-top:22px;padding:18px;border-radius:19px;border:1px solid var(--line);font-size:12px;color:var(--muted)}.install-box svg{color:var(--blue)}.install-box strong{color:var(--ink);display:block;margin-bottom:4px}.history-answer{overflow-wrap:anywhere;font-size:13px;margin:8px 0}.back-heading{margin-bottom:24px}details summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600;font-size:14px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}dialog{max-width:440px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);padding:25px}dialog::backdrop{background:#10203988;backdrop-filter:blur(3px)}dialog p{margin:12px 0 23px;color:var(--muted);font-size:14px}dialog .row{justify-content:flex-end;flex-wrap:wrap}.spacer{height:12px}@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+    .hero .eyebrow{color:#e0eaff}
+    @media(min-width:850px){.hero h2{max-width:290px}.hero-badge{right:25px;bottom:50px;width:80px;height:80px}.hero-badge svg{width:44px;height:44px}.topbar{margin-bottom:42px}.app-shell{padding-top:35px}}
+    @media(max-width:700px){.app-shell{padding:calc(19px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}.topbar{margin-bottom:30px}.brand{font-size:19px}.tagline{display:none}h1{font-size:30px}.greeting p{font-size:14px}.dashboard-grid,.two-col{grid-template-columns:1fr}.dashboard-grid{gap:16px}.hero{padding:26px;min-height:289px}.hero h2{font-size:33px;max-width:260px}.hero p{max-width:250px;font-size:13px}.hero-badge{width:67px;height:67px;right:25px;bottom:29px;border-radius:21px}.hero-badge svg{width:40px;height:40px}.hero .btn{max-width:calc(100% - 55px);font-size:14px;padding:12px 15px}.metrics{gap:9px;margin-top:15px}.metric{padding:14px 11px;border-radius:17px}.metric .value{font-size:25px}.metric .label{font-size:10px}.today-card{gap:16px}.today-steps{gap:14px}.blocks{grid-template-columns:repeat(2,1fr);gap:12px}.block{padding:17px}.block h3{font-size:15px}.block .note{font-size:11px;min-height:34px}.block-icon{width:43px;height:43px;border-radius:14px}.tabs{gap:0;justify-content:space-around;padding-top:7px}.tab{min-width:0;flex:1;flex-direction:column;gap:3px;font-size:10px;position:relative;max-width:105px;border-radius:13px}.tab .count{position:absolute;top:0;left:calc(50% + 10px)}.tab svg{width:22px;height:22px}.card{padding:20px}.session-shell{padding-left:max(19px,env(safe-area-inset-left));padding-right:max(19px,env(safe-area-inset-right))}.question h1{font-size:23px}.question{padding:21px 18px}.passage{font-size:16px;padding:16px}.activity{gap:5px}.today-card .btn{width:100%}.settings-row .grow{font-size:14px}.list-row{padding:15px}.eyebrow{letter-spacing:1.3px;font-size:10px}}
+    @media(max-width:700px){.hero-badge{width:45px;height:45px;right:25px;top:25px;bottom:auto;border-radius:15px}.hero-badge svg{width:28px;height:28px}.hero .btn{max-width:100%}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}} 
+  </style>
+  <script src="./core.js" defer></script>
+  <script src="./content.js" defer></script>
+</head>
+<body>
+  <div id="storage-banner" class="banner" role="alert" hidden>Не удалось сохранить данные. Экспортируйте профиль и освободите место в Safari.</div>
+  <div id="update-banner" class="banner" hidden><span>Доступна новая версия. Прогресс сохранится.</span><button class="btn secondary" id="update-button">Обновить</button></div>
+  <div id="offline-banner" class="banner" hidden>Вы офлайн. Упражнения и прогресс доступны. Голосовые функции могут требовать интернет.</div>
+  <div id="app"><main class="app-shell"><h1>English Path</h1><p>Загружаем ваш путь…</p><noscript>Для работы приложения включите JavaScript в Safari.</noscript></main></div>
+  <div id="live" class="sr-only" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title"><h2 id="confirm-title"></h2><p id="confirm-body"></p><div class="row"><button id="confirm-no" class="btn ghost">Отмена</button><button id="confirm-yes" class="btn">Продолжить</button></div></dialog>
+  <input type="file" accept="application/json,.json" id="import-file" hidden>
+  <script>
+  window.addEventListener('DOMContentLoaded', () => {
+    'use strict';
+    if (!window.EnglishCore || !window.EnglishContent) {
+      document.getElementById('app').innerHTML = '<main class="app-shell"><h1>Не удалось загрузить приложение</h1><p>Проверьте, что index.html, content.js и core.js размещены в одной папке. Обновите страницу с интернетом.</p></main>'; return;
+    }
+    const C = EnglishCore, { questions: Q, BLOCKS: B } = EnglishContent, LEVELS = C.LEVELS;
+    const KEY = 'english-path-v1', $ = id => document.getElementById(id);
+    const byId = Object.fromEntries(Q.map(q => [q.id, q]));
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const paths = {
+      path:'M5 19V8a3 3 0 0 1 6 0v8a3 3 0 0 0 6 0V5m-3 3 3-3 3 3',
+      home:'m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
+      book:'M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1m0-15c3-2 6-2 9-1v15c-3-1-6-1-9 1Zm0 0v15',
+      repeat:'m19 4 3 3-3 3M2 7h20M5 20l-3-3 3-3m17 3H2',
+      user:'M20 21v-2a7 7 0 0 0-14 0v2m11-14a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+      fire:'M12 2c2 5-2 6 1 9 2-1 3-3 3-5 5 5 5 10 2 13a8 8 0 0 1-12-1C2 12 7 9 8 5c0 3 2 4 2 4s2-3 2-7Z',
+      arrow:'M4 12h16m-6-6 6 6-6 6',back:'m15 5-7 7 7 7',close:'m6 6 12 12M6 18 18 6',
+      check:'m5 12 4 4L19 6',clock:'M12 8v5l3 2m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
+      spark:'m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM20 2v4m-2-2h4',
+      layers:'m3 7 9-5 9 5-9 5Zm0 5 9 5 9-5M3 17l9 5 9-5',
+      headphones:'M4 14v-3a8 8 0 0 1 16 0v3M4 12H3v7h4v-7Zm16 0h1v7h-4v-7Z',
+      text:'M4 4h16v16H4Zm4 4h8m-8 4h8m-8 4h5',
+      pen:'m15 4 5 5M4 20l5-1L21 7a2 2 0 0 0-5-4L4 15Zm0 0 1-5',
+      mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0Zm-3 6v1a6 6 0 0 0 12 0v-1m-6 7v4m-4 0h8',
+      chat:'M21 11a9 9 0 0 1-9 9H4l-3 2 2-6a9 9 0 1 1 18-5ZM7 10h10m-10 4h6',
+      globe:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18m-9-9c5 5 5 13 0 18-5-5-5-13 0-18Z',
+      trophy:'M8 3h8v8a4 4 0 0 1-8 0Zm0 2H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4m-4 3v6m-4 0h8',
+      share:'M12 16V2m-5 5 5-5 5 5M6 11H3v10h18V11h-3',
+      play:'m9 5 11 7-11 7Z',volume:'m3 9 5 0 5-4v14l-5-4H3Zm14-2a7 7 0 0 1 0 10m3-13a11 11 0 0 1 0 16',
+      bulb:'M9 18h6m-5 3h4M8 14a7 7 0 1 1 8 0l-1 4H9Z',
+      download:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',target:'M21 12a9 9 0 1 1-9-9m4 9a4 4 0 1 1-4-4m0 4 9-9m-4 0h4v4',
+      leaf:'M4 20C2 6 9 3 21 3c0 12-4 18-13 15m-4 2L16 8',
+      calendar:'M4 5h16v16H4Zm0 5h16M8 3v4m8-4v4m-9 7h2m4 0h2m-8 4h2',
+      shield:'m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6Zm-4 10 3 3 5-6'
+    };
+    const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name] || paths.spark}"/></svg>`;
+    const block = id => B.find(b => b.id === id);
+    const n = value => new Intl.NumberFormat('ru-RU').format(value);
+    const dateTime = time => new Date(time).toLocaleString('ru-RU', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    let storageOK = true, state = C.blank(), damagedSave = false;
+    try { const raw = localStorage.getItem(KEY); if (raw) { try { const parsed = JSON.parse(raw); if (C.validateState(parsed,Q)) state = parsed; else damagedSave = true; } catch (_) { damagedSave = true; } } }
+    catch (_) { storageOK = false; }
+    // Never silently overwrite a corrupt or newer save. Export/reset is still available.
+    if (damagedSave) { storageOK = false; $('storage-banner').textContent = 'Сохранение имеет неизвестный формат. Оно не перезаписывается. Экспортируйте исходные данные в профиле перед сбросом.'; }
+    $('storage-banner').hidden = storageOK;
+    function save() {
+      if (damagedSave) return;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); storageOK = true; $('storage-banner').hidden = true; }
+      catch (_) { storageOK = false; $('storage-banner').hidden = false; }
+    }
+    let view = 'home', detail = null, levelFilter = state.level || 'A1', toastTimer, activeRecognition = null, speechTimer;
+    let installedPrompt = null, registration = null, confirmAction = null, finished = null;
+    const media = matchMedia('(prefers-color-scheme: dark)');
+    function applyTheme() {
+      const theme = state.theme === 'system' ? (media.matches ? 'dark' : 'light') : state.theme;
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#111827' : '#f5f7fb';
+    }
+    media.addEventListener('change', applyTheme); applyTheme();
+    function toast(message) { $('toast').textContent = message; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 4500); }
+    function confirm(title, body, action) { $('confirm-title').textContent = title; $('confirm-body').textContent = body; confirmAction = action; $('confirm-dialog').showModal(); }
+    $('confirm-no').onclick = () => $('confirm-dialog').close();
+    $('confirm-yes').onclick = () => { $('confirm-dialog').close(); const action = confirmAction; confirmAction = null; action?.(); };
+    function shuffle(array) { const a = [...array]; for (let i=a.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+    function stableShuffle(array, seed) {
+      let h=2166136261; for(const c of seed) h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
+      const a=[...array]; for(let i=a.length-1;i>0;i--) { h=(Math.imul(h,1664525)+1013904223)>>>0; const j=h%(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a;
+    }
+    const available = q => LEVELS.indexOf(q.level) <= LEVELS.indexOf(state.level || 'A1');
+    const due = () => Q.filter(q => state.records[q.id]?.due <= Date.now()).sort((a,b) => state.records[a.id].due-state.records[b.id].due);
+    const weak = () => Q.filter(q => state.records[q.id]?.weak);
+    const levelQs = level => Q.filter(q => q.level === level);
+    const pct = qs => C.progress(qs,state.records);
+    const solved = () => Object.values(state.records).filter(r => r.credit>0).length;
+    const examPassed = level => (state.exams[level]?.best ?? state.exams[level]?.score ?? 0) >= 80;
+    function weakness() { return B.map(b => ({...b, weight:Q.filter(q=>q.block===b.id).reduce((sum,q)=>sum+(state.records[q.id]?.helped||0)+(state.records[q.id]?.errors||0)*2,0), weak:weak().filter(q=>q.block===b.id).length})).filter(b=>b.weight>0).sort((a,b)=>b.weak-a.weak || b.weight-a.weight); }
+    function stats() { const h=state.history.filter(a=>a.mode!=='placement'); return { total:h.length, clean:h.filter(a=>a.correct&&!a.hints).length, hints:h.filter(a=>a.hints>0).length, failed:h.filter(a=>!a.correct).length, reviews:Object.values(state.records).reduce((s,r)=>s+r.reviews,0) }; }
+    function examReady() { const qs=levelQs(state.level); return !!state.level && pct(qs)>=70 && B.every(b=>pct(qs.filter(q=>q.block===b.id))>=50); }
+    function header() {
+      return `<header class="topbar row between"><div class="row brand"><span class="brand-mark">${icon('path')}</span><span>english<span style="color:var(--blue)">path</span><span class="tagline"> / МАЛЕНЬКИЕ ШАГИ. БОЛЬШОЙ МИР.</span></span></div><div class="row"><span class="pill orange">${icon('fire')} ${C.streak(state.activity)}</span><button class="icon-btn" data-action="nav" data-value="profile" aria-label="Открыть профиль">${icon('user')}</button></div></header>`;
+    }
+    function nav() { return `<nav class="tabs" aria-label="Основная навигация">${[['home','home','Главная'],['learn','book','Обучение'],['profile','user','Профиль'],['review','repeat','Повторение']].map(([id,i,t])=>`<button class="tab ${view===id?'active':''}" data-action="nav" data-value="${id}" ${view===id?'aria-current="page"':''}>${icon(i)}<span>${t}</span>${id==='review'&&due().length?`<span class="count">${due().length}</span>`:''}</button>`).join('')}</nav>`; }
+    function progressBar(p) { return `<div class="progress" role="progressbar" aria-label="Прогресс" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><span style="width:${p}%"></span></div>`; }
+    function blockCard(b, level) {
+      const qs=Q.filter(q=>q.block===b.id&&q.level===level), p=pct(qs), count=qs.filter(q=>state.records[q.id]?.credit===1).length;
+      return `<button class="card block" data-action="block" data-value="${b.id}" data-level="${level}"><span class="block-icon ${b.color}">${icon(b.icon)}</span><h3>${b.title}</h3><p class="note">${b.note}</p><div class="row between small"><span>${level} · ${qs.length} заданий</span><strong>${p}%</strong></div>${progressBar(p)}<p class="footer">${count ? `${count} закреплено` : 'Начните с первого шага'} ${qs.some(q=>state.records[q.id]?.weak)?'· есть повторение':''}</p></button>`;
+    }
+    function installInfo() {
+      const standalone=matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+      if(standalone) return '';
+      return `<aside class="install-box">${icon('share')}<div><strong>Ваш английский — всегда под рукой</strong>На iPhone откройте сайт в Safari → «Поделиться» → «На экран “Домой”». Запускайте с иконки без адресной строки.${installedPrompt?'<br><button class="btn secondary" data-action="install" style="margin-top:12px">Установить приложение</button>':''}</div></aside>`;
+    }
+    function home() {
+      const d=due().length, today=state.activity[C.localDay()]||0, p=pct(Q), w=weakness();
+      return `<section class="greeting"><div class="row between"><span class="eyebrow muted">ВАШ ПУТЬ К СВОБОДНОЙ РЕЧИ</span><span class="pill">${state.level||'A1 → C2'}</span></div><h1 style="margin-top:12px">${state.name?`С возвращением, ${esc(state.name)}.`:'Большое начинается с малого.'}</h1><p class="muted">Всего 10–15 минут. И английский становится ближе.</p></section>
+      ${state.session?`<div class="info row between" style="margin-bottom:20px"><span>У вас есть незавершённое занятие. Ответы сохранены.</span><button class="btn secondary" data-action="resume">Продолжить</button></div>`:''}
+      <div class="dashboard-grid"><div><section class="hero"><span class="eyebrow">${state.level?'ПРАКТИКА КАЖДЫЙ ДЕНЬ':'НАЧНИТЕ СВОЙ ПУТЬ'}</span><h2>${state.level?'Маленький шаг.<br>Настоящий прогресс.':'Английский.<br>В своём ритме.'}</h2><p>${state.level?'Повторите знакомое, откройте новое и станьте чуть увереннее уже сегодня.':'Узнайте свой уровень и постройте путь от первых слов до сложных мыслей.'}</p><button class="btn" data-action="${state.level?'daily':'placement'}">${state.level?'Начать практику':'Определить мой уровень'} ${icon('arrow')}</button><div class="hero-badge">${icon(state.level?'leaf':'path')}</div></section>
+      <div class="metrics"><div class="card metric">${icon('target')}<div class="value">${n(solved())}</div><div class="label">задач освоено</div></div><div class="card metric">${icon('fire')}<div class="value">${C.streak(state.activity)} <span class="small muted">дн.</span></div><div class="label">ваша серия</div></div><div class="card metric">${icon('clock')}<div class="value">${Math.floor(state.seconds/60)} <span class="small muted">мин</span></div><div class="label">время в фокусе</div></div></div></div>
+      <aside class="card today-card"><div class="row between"><span class="eyebrow muted">ПЛАН НА СЕГОДНЯ</span>${icon('calendar')}</div><div><h3>Чуть лучше, чем вчера</h3><p class="small muted" style="margin-top:5px">${today>=12?'Цель дня достигнута. Отличная работа!':`${today} из 12 ответов · примерно 10–15 минут`}</p></div>${progressBar(Math.min(100,Math.round(today/12*100)))}<div class="today-steps"><div class="step"><span class="dot">1</span><div><strong>Освежить в памяти</strong><p>${d?`${d} заданий ждут повторения`:'Повторение по вашему расписанию'}</p></div></div><div class="step"><span class="dot">2</span><div><strong>${w.length?w[0].title:'Попробовать новое'}</strong><p>${w.length?'Уделим внимание слабым местам':'Новые темы вашего уровня'}</p></div></div><div class="step"><span class="dot">3</span><div><strong>Закрепить успех</strong><p>Без спешки. Подсказки — это нормально.</p></div></div></div><button class="btn secondary" data-action="${state.level?'daily':'placement'}">${state.level?'Заниматься 12 заданий':'Начать с теста'} ${icon('arrow')}</button></aside></div>
+      <div class="section-title row between"><h2>Ваш маршрут</h2><button class="hint-btn" data-action="nav" data-value="learn">Все разделы →</button></div><div class="blocks">${B.slice(0,6).map(b=>blockCard(b,state.level||'A1')).join('')}</div>
+      <div class="card row between" style="margin-top:20px"><div class="grow"><span class="eyebrow muted">ОБЩИЙ ПРОГРЕСС</span><h3 style="margin-top:8px">От A1 до C2, шаг за шагом</h3><p class="small muted" style="margin-top:5px">444 упражнения · 9 направлений · без регистрации</p></div><div class="ring" style="--p:${p}"><strong>${p}%</strong></div></div>${installInfo()}<p class="footer-note">Ваши данные остаются на этом устройстве. Ваш темп — правильный.</p>`;
+    }
+    function learn() {
+      if(detail) return blockDetail();
+      const descriptions={A1:'Первые слова и простые разговоры',A2:'Повседневные ситуации без растерянности',B1:'Уверенно о знакомом и важном',B2:'Больше нюансов, меньше ограничений',C1:'Сложные идеи и точные формулировки',C2:'Тонкие смыслы и гибкость выражения'};
+      return `<div class="greeting"><span class="eyebrow muted">ОДИН ПУТЬ. МНОГО ОТКРЫТИЙ.</span><h1 style="margin-top:12px">Учиться — значит расти.</h1><p class="muted">Все разделы доступны. Рекомендуем уровень ${state.level||'A1'} и движение по порядку.</p></div><div class="chips" aria-label="Уровень упражнений">${LEVELS.map(l=>`<button class="chip ${l===levelFilter?'active':''}" aria-pressed="${l===levelFilter}" data-action="level" data-value="${l}">${l}${examPassed(l)?' ✓':''}</button>`).join('')}</div><div class="row between" style="margin:17px 0 20px"><div><h2>${levelFilter} · ${descriptions[levelFilter]}</h2><p class="small muted" style="margin-top:7px">74 задания · ${pct(levelQs(levelFilter))}% освоено с учётом подсказок</p></div></div><div class="blocks">${B.map(b=>blockCard(b,levelFilter)).join('')}</div>${examCard()}`;
+    }
+    function examCard() {
+      const ready=examReady(), isCurrent=levelFilter===state.level, passed=examPassed(levelFilter);
+      return `<section class="exam-card"><div class="row">${icon('trophy')}<h3>Итоговый экзамен ${levelFilter}</h3>${passed?'<span class="pill green">Сдан</span>':''}</div><p>18 заданий по ключевым навыкам, без подсказок. Порог — 80%. Автоматический экзамен не оценивает акцент и свободную речь. Для допуска: 70% уровня и минимум 50% каждого раздела.${state.exams[levelFilter]?` Последний результат: ${state.exams[levelFilter].score}%.`:''}</p>${isCurrent?`<button class="btn ${ready?'':'ghost'}" data-action="exam" ${ready?'':'disabled'}>${ready?'Сдать экзамен':'Продолжайте обучение для допуска'} ${icon('arrow')}</button>`:`<span class="pill">${passed?'Этот уровень уже пройден':state.level?`Сейчас ваш уровень — ${state.level}`:'Сначала определите уровень'}</span>`}</section>`;
+    }
+    function blockDetail() {
+      const b=block(detail), qs=Q.filter(q=>q.block===detail&&q.level===levelFilter), completed=qs.filter(q=>state.records[q.id]?.credit===1).length;
+      const groups=[...new Set(qs.map(q=>q.topic))];
+      return `<div class="back-heading row"><button class="icon-btn" data-action="back-block" aria-label="К разделам">${icon('back')}</button><span class="eyebrow muted">ОБУЧЕНИЕ · ${levelFilter}</span></div><div class="card"><div class="row"><span class="block-icon ${b.color}">${icon(b.icon)}</span><div><h1 style="font-size:27px">${b.title}</h1><p class="small muted">${b.note}</p></div></div><div class="row between" style="margin:25px 0 10px"><span class="small muted">${completed} из ${qs.length} закреплено полностью</span><strong>${pct(qs)}%</strong></div>${progressBar(pct(qs))}<div class="spacer"></div><button class="btn full" data-action="lesson" data-value="${b.id}">Продолжить раздел ${icon('arrow')}</button><p class="small muted" style="margin-top:12px">За занятие — до 8 заданий. Сначала слабые места и новые упражнения.</p></div><div class="section-title"><h2>Темы внутри</h2></div><div class="card">${groups.map(topic=>{const list=qs.filter(q=>q.topic===topic);return `<div class="subtopic row between"><div class="grow"><h3>${esc(topic)}</h3><p class="small muted">${list.length} ${list.length===1?'задание':'заданий'}</p></div><span class="pill">${pct(list)}%</span></div>`;}).join('')}</div><div class="section-title"><h2>Все задания раздела</h2></div><div class="list">${qs.map(q=>{const r=state.records[q.id];return `<button class="list-row row" data-action="single" data-value="${q.id}"><span class="block-icon ${r?.weak?'orange':r?.credit===1?'green':b.color}">${icon(r?.weak?'repeat':r?.credit===1?'check':b.icon)}</span><div class="grow"><h3 style="font-size:14px">${esc(q.topic)}</h3><p class="meta">${esc(q.type==='listen'?'Прослушайте и запишите фразу':q.prompt)}</p></div><span class="end">${r?`${Math.round(r.credit*100)}%`:'→'}</span></button>`;}).join('')}</div>`;
+    }
+    function review() {
+      const pending=due(), w=weak(), upcoming=Q.filter(q=>state.records[q.id]?.due>Date.now()).sort((a,b)=>state.records[a.id].due-state.records[b.id].due);
+      return `<div class="greeting"><span class="eyebrow muted">ЧТОБЫ ЗНАНИЯ ОСТАВАЛИСЬ С ВАМИ</span><h1 style="margin-top:12px">Вспомнить. И закрепить.</h1><p class="muted">Интервальное повторение: 1 → 3 → 7 → 14 → 30 дней.</p></div><div class="two-col"><div class="card"><span class="block-icon green">${icon('repeat')}</span><h2 style="margin:18px 0 8px">${pending.length?`${pending.length} заданий на сегодня`:'Сегодня всё спокойно'}</h2><p class="muted small" style="margin-bottom:20px">${pending.length?'Вернитесь к знакомому. Чистый ответ восстанавливает полный прогресс.':'Новые задания появятся, когда подойдёт их срок. Можно закрепить слабые места уже сейчас.'}</p><button class="btn full" data-action="review" ${pending.length?'':'disabled'}>Начать повторение ${icon('arrow')}</button></div><div class="card"><span class="block-icon orange">${icon('bulb')}</span><h2 style="margin:18px 0 8px">${w.length} требуют закрепления</h2><p class="muted small" style="margin-bottom:20px">Подсказка даёт 50% прогресса. Ошибка оставляет задание на повторение. Ответьте без помощи — получите 100%.</p><button class="btn secondary full" data-action="weak" ${w.length?'':'disabled'}>Потренировать сейчас</button></div></div><div class="info" style="margin-top:20px">После подсказки или ошибки — повторение через 1 день. После чистого ответа серия интервалов начинается заново. Дальше: 3, 7, 14 и 30 дней. Проверка раньше срока не переносит уже назначенное повторение.</div>
+      <div class="section-title row between"><h2>${pending.length?'Готовы к повторению':'Ближайшие повторения'}</h2><span class="small muted">${pending.length?'До 12 за подход':''}</span></div><div class="list">${(pending.length?pending:upcoming).slice(0,20).map(q=>`<button class="list-row row" data-action="single" data-value="${q.id}"><span class="block-icon ${block(q.block).color}">${icon(block(q.block).icon)}</span><div class="grow"><h3 style="font-size:14px">${esc(q.topic)} · ${q.level}</h3><p class="meta">${block(q.block).title}${state.records[q.id].weak?' · требует закрепления':''}</p></div><span class="end">${state.records[q.id].due<=Date.now()?'Сейчас':new Date(state.records[q.id].due).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}</span></button>`).join('')||'<div class="card empty"><p>Решите первое упражнение — и мы составим ваше расписание.</p><button class="btn secondary" data-action="nav" data-value="learn">К обучению</button></div>'}</div>`;
+    }
+    function profile() {
+      const s=stats(), p=pct(Q), w=weakness();
+      const achievements=[['spark','Первый шаг',s.clean>=1],['target','25 чистых',s.clean>=25],['fire','7 дней подряд',C.longestStreak(state.activity)>=7],['repeat','Снова уверен',s.reviews>=10],['book','100 заданий',new Set(state.history.filter(h=>h.mode!=='placement'&&h.mode!=='exam'&&h.correct).map(h=>h.id)).size>=100],['trophy','Экзамен сдан',LEVELS.some(examPassed)]];
+      const days=Array.from({length:28},(_,i)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-27+i);return {day:C.localDay(d), count:state.activity[C.localDay(d)]||0};});
+      return `<div class="greeting"><span class="eyebrow muted">ВАЖЕН НЕ ИДЕАЛЬНЫЙ РЕЗУЛЬТАТ. ВАЖЕН ВАШ ПУТЬ.</span><h1 style="margin-top:12px">Мой прогресс</h1></div><div class="profile-head row"><span class="avatar">${esc(state.name?state.name[0].toUpperCase():'E')}</span><div class="grow"><h2>${esc(state.name||'Исследователь английского')}</h2><p class="small muted" style="margin-top:4px">${state.level?`Уровень ${state.level} · ${state.placement?'по результатам теста и экзаменов':'выбран самостоятельно'}`:'Уровень ещё не определён'}</p></div><span class="pill orange">${icon('fire')} ${C.streak(state.activity)} дн.</span></div>
+      <div class="two-col"><div class="stack"><section class="card"><div class="row between"><div><span class="eyebrow muted">ВСЕ УРОВНИ</span><h2 style="margin-top:8px">Ваши знания растут</h2><p class="small muted">${solved()} из ${Q.length} освоено хотя бы наполовину</p></div><div class="ring" style="--p:${p}"><strong>${p}%</strong></div></div><div class="stat-grid" style="margin-top:28px"><div><strong>${n(s.total)}</strong><p>ответов всего</p></div><div><strong>${n(s.clean)}</strong><p>верных без подсказки</p></div><div><strong>${n(s.hints)}</strong><p>попыток с подсказкой</p></div><div><strong>${n(s.reviews)}</strong><p>чистых перерешиваний</p></div><div><strong>${n(s.failed)}</strong><p>ошибочных ответов</p></div><div><strong>${Math.floor(state.seconds/60)} мин</strong><p>активного времени</p></div></div><p class="small muted" style="margin-top:17px">Статистика попыток включает экзамены, но не стартовый тест. Категории могут пересекаться.</p></section>
+      <section class="card"><div class="row between"><h3>Ритм занятий</h3><span class="small muted">28 дней</span></div><div class="activity" role="img" aria-label="Ответы по дням за последние 28 дней: ${days.map(d=>`${d.day}: ${d.count}`).join(', ')}">${days.map(d=>`<span class="${d.count?'a'+Math.min(4,Math.ceil(d.count/4)):''}" title="${d.day}: ${d.count} ответов"></span>`).join('')}</div><div class="row between small muted"><span>${new Date(days[0].day+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}</span><span>Светлее — меньше · темнее — больше</span><span>Сегодня</span></div></section>
+      <section class="card"><h3>Маленькие победы</h3><div class="badges">${achievements.map(([i,t,ok])=>`<div class="badge ${ok?'earned':''}" aria-label="${t}: ${ok?'получено':'пока не получено'}">${icon(i)}${t}${ok?' ✓':''}</div>`).join('')}</div></section>
+      <section class="card"><h3>Зоны роста</h3><p class="small muted" style="margin:8px 0 17px">Практика учитывает подсказки и ошибки, чтобы чаще предлагать нужные темы.</p>${w.slice(0,4).map(b=>`<div class="subtopic row"><span class="block-icon ${b.color}">${icon(b.icon)}</span><div class="grow"><strong>${b.title}</strong><p class="small muted">${b.weak} требуют закрепления · вес ошибок ${b.weight}</p></div></div>`).join('')||'<p class="info">Пока слабых мест нет. Продолжайте исследовать язык.</p>'}</section></div>
+      <div class="stack"><section class="card"><h3>Прогресс по направлениям</h3>${B.map(b=>`<div style="margin-top:19px"><div class="row between small" style="margin-bottom:9px"><span>${b.title}</span><strong>${pct(Q.filter(q=>q.block===b.id))}%</strong></div>${progressBar(pct(Q.filter(q=>q.block===b.id)))}</div>`).join('')}</section>
+      <section class="card"><h3>Настройки</h3><div class="field"><label for="profile-name">Как к вам обращаться?</label><input id="profile-name" maxlength="60" autocomplete="given-name" placeholder="Ваше имя" value="${esc(state.name)}"></div><div class="settings-row row between"><span class="grow">Оформление</span><select id="theme" aria-label="Тема оформления">${[['system','Как в системе'],['light','Светлая'],['dark','Тёмная']].map(([v,t])=>`<option value="${v}" ${v===state.theme?'selected':''}>${t}</option>`).join('')}</select></div><div class="settings-row row between"><span class="grow">Звуки ответа</span><button class="toggle ${state.sound?'on':''}" role="switch" aria-checked="${state.sound}" aria-label="Звуки ответа" data-action="sound"></button></div><div class="settings-row"><p class="small muted" style="margin-bottom:12px">Уровень — ориентир внутри курса, не официальный сертификат CEFR.</p><button class="btn secondary full" data-action="placement">${state.level?'Пройти тест заново':'Определить уровень'}</button><details><summary>Выбрать уровень самостоятельно</summary><p class="small muted">Это изменит рекомендации, но не удалит прогресс.</p><div class="chips">${LEVELS.map(l=>`<button class="chip" data-action="manual-level" data-value="${l}">${l}</button>`).join('')}</div></details></div><div class="stack" style="margin-top:17px"><button class="btn ghost full" data-action="export">${icon('download')} Экспортировать профиль</button><button class="btn ghost full" data-action="import">Импортировать профиль</button><button class="btn ghost full" data-action="history">История ответов</button><button class="btn danger full" data-action="reset">Сбросить все данные</button></div><p class="small muted" style="margin-top:18px">localStorage хранится только в этом браузере и на этом устройстве. iOS может очистить его при нехватке места. Регулярно экспортируйте резервную копию.</p></section>${installInfo()}</div></div>`;
+    }
+    let historyPage=0;
+    function historyView() {
+      const list=state.history.slice().reverse(), page=list.slice(historyPage*30,(historyPage+1)*30);
+      return `<div class="back-heading row"><button class="icon-btn" data-action="nav" data-value="profile" aria-label="К профилю">${icon('back')}</button><h2>История ответов</h2></div><p class="small muted" style="margin-bottom:20px">Все ответы, подсказки и результаты сохранены локально. Всего: ${list.length}.</p><div class="list">${page.map(h=>{const q=byId[h.id];return `<article class="card"><div class="row between"><strong>${q.level} · ${block(q.block).title}</strong><span class="pill ${h.correct?'green':'orange'}">${h.correct?'Верно':'Ошибка'}</span></div><p class="small muted">${dateTime(h.at)} · ${esc(q.topic)} · подсказок: ${h.hints}</p><p class="history-answer">Ваш ответ: ${esc(h.answer)}</p><details><summary>Эталон и объяснение</summary><p class="history-answer">${esc(q.answer)}</p><p class="small muted">${esc(q.explanation)}</p></details></article>`;}).join('')||'<div class="empty">История появится после первого ответа.</div>'}</div><div class="row between" style="margin-top:20px"><button class="btn ghost" data-action="history-page" data-value="-1" ${historyPage?'':'disabled'}>Назад</button><span class="small muted">${historyPage+1} / ${Math.max(1,Math.ceil(list.length/30))}</span><button class="btn ghost" data-action="history-page" data-value="1" ${(historyPage+1)*30<list.length?'':'disabled'}>Дальше</button></div>`;
+    }
+    function render(scroll=true) {
+      stopVoice();
+      if(view==='session'&&state.session) $('app').innerHTML=sessionView();
+      else if(view==='finished'&&finished) $('app').innerHTML=`<main class="session-shell screen">${finishedView()}</main>`;
+      else { if(view==='session'||view==='finished') view='home'; const body=view==='learn'?learn():view==='review'?review():view==='profile'?profile():view==='history'?historyView():home(); $('app').innerHTML=`<div class="app-shell">${header()}<main class="screen" id="main">${body}</main></div>${nav()}`; }
+      if(scroll) window.scrollTo({top:0,behavior:'instant'});
+      document.title=view==='session'?'Занятие · English Path':'English Path — английский в своём ритме';
+    }
+    function freshSession(mode, list, level=state.level||'A1') {
+      return { mode, ids:list.map(q=>q.id), index:0, correct:0, hints:0, answer:'', choice:null, tokens:[], result:null,
+        level, started:Date.now(), adaptive: mode==='placement'?{level:0,recovery:false,extra:0,hits:0,answered:0}:null };
+    }
+    function placementPool(level, excluded=[]) {
+      return shuffle(Q.filter(q=>q.level===level&&!excluded.includes(q.id)&&!['speak','listen'].includes(q.type)&&q.block!=='culture'));
+    }
+    function start(mode, list, level) {
+      const run=()=>{if(!list.length){toast('Здесь пока нет заданий. Выберите другой раздел.');return;}state.session=freshSession(mode,list,level);save();view='session';finished=null;render();};
+      if(state.session) confirm('Начать новое занятие?', 'Незавершённая очередь будет заменена. Уже проверенные ответы и прогресс сохранятся.', run); else run();
+    }
+    function startPlacement() {
+      const run=()=>start('placement',[placementPool('A1')[0]],'A1');
+      if(state.level) confirm('Определить уровень заново?', 'Учебный прогресс сохранится. Результат теста изменит рекомендуемый уровень. Это ориентировочная, не сертификационная оценка.',run);else run();
+    }
+    function lessonList(id) {
+      const qs=shuffle(Q.filter(q=>q.level===levelFilter&&q.block===id));
+      return qs.sort((a,b)=>priority(a)-priority(b)).slice(0,8);
+    }
+    function priority(q) {const r=state.records[q.id];return r?.weak?0:r?.due<=Date.now()?1:!r?2:3;}
+    function dailyList() {
+      const list=[], seen=new Set(), add=(qs,limit)=>{let c=0;for(const q of qs){if(!seen.has(q.id)&&c<limit){seen.add(q.id);list.push(q);c++;}}};
+      add(due(),6); add(shuffle(weak().filter(available)),2);
+      const weights=Object.fromEntries(weakness().map(b=>[b.id,b.weight]));
+      const newQs=shuffle(Q.filter(q=>q.level===(state.level||'A1')&&!state.records[q.id])).sort((a,b)=>(weights[b.block]||0)-(weights[a.block]||0));
+      add(newQs,12-list.length); add(due(),12-list.length);
+      add(shuffle(levelQs(state.level||'A1')),12-list.length);
+      return list;
+    }
+    function startExam() {
+      if(!examReady()){toast('Для экзамена нужно освоить 70% уровня и 50% каждого раздела.');return;}
+      const level=state.level, list=[];
+      const counts={grammar:3,vocabulary:3,sentences:2,listening:2,reading:2,writing:2,dialogue:2,culture:2};
+      // No speech synthesis? Replace two dictations with reading/grammar, not a silent broken question.
+      if(!('speechSynthesis' in window)){counts.listening=0;counts.reading++;counts.grammar++;}
+      for(const [b,count] of Object.entries(counts)) list.push(...shuffle(Q.filter(q=>q.level===level&&q.block===b)).slice(0,count));
+      confirm(`Экзамен ${level}`, '18 заданий без подсказок. Для перехода нужно минимум 15 верных ответов (80%). Ответы и очередь сохраняются при закрытии. Произношение проверяется только в практике.',()=>start('exam',shuffle(list),level));
+    }
+    function current() {return byId[state.session.ids[state.session.index]];}
+    function optionList(q) {return stableShuffle(q.options||[],q.id+'choices');}
+    function wordList(q) {return stableShuffle(q.answer.split(' ').map((word,i)=>({word,id:i})),q.id+'words');}
+    const modeNames={lesson:'Практика',daily:'Ежедневная практика',review:'Повторение',placement:'Определение уровня',exam:'Итоговый экзамен'};
+    function sessionView() {
+      const s=state.session,q=current(); if(!q){completeSession();return '<main class="session-shell">Завершаем занятие…</main>';}
+      const locked=!!s.result, test=['placement','exam'].includes(s.mode), percent=s.mode==='placement'?Math.min(96,s.adaptive.level/6*100):Math.round(s.index/s.ids.length*100);
+      const typeNames={choice:'Выберите ответ',input:'Запишите ответ',order:'Соберите фразу',listen:'Слушайте внимательно',speak:'Попробуйте вслух'};
+      const options=optionList(q), words=q.type==='order'?wordList(q):[];
+      const audio=q.type==='listen'||q.type==='speak';
+      return `<main class="session-shell screen"><header class="session-top row"><button class="icon-btn" data-action="pause" aria-label="Сохранить и выйти">${icon('close')}</button><div class="grow"><strong>${modeNames[s.mode]}</strong><p class="small muted">${s.mode==='placement'?`Адаптивный тест · вопрос ${s.adaptive.answered+(locked?0:1)}`:`Задание ${s.index+1} из ${s.ids.length}`} · ${q.level}</p></div><span class="pill">${s.correct} ${icon('check')}</span></header><div class="session-progress">${progressBar(percent)}</div>
+      ${s.mode==='placement'?`<div class="info" style="margin-bottom:20px">${s.adaptive.recovery?`Уточняем уровень ${q.level}: ещё ${3-s.adaptive.extra} вопроса. Для перехода выше нужны 2 верных из 3.`:'Начнём с простого. Верный ответ откроет следующий уровень; после ошибки зададим три уточняющих вопроса.'}</div>`:''}
+      <article class="card question"><div class="question-meta row between"><span class="pill">${block(q.block).title}</span><span class="eyebrow muted">${typeNames[q.type]}</span></div><p class="small muted">${esc(q.topic)}</p><h1 id="question-heading">${esc(q.prompt)}</h1>
+      ${q.passage?`<div class="passage" lang="en">${esc(q.passage)}</div>`:''}
+      ${audio?`<div class="audio-panel"><div class="row"><button class="btn" data-action="speak" data-value="1" aria-label="Прослушать образец">${icon('volume')} Слушать</button><button class="btn secondary" data-action="speak" data-value="0.75">Медленнее</button>${q.type==='listen'&&!test?'<button class="hint-btn" data-action="transcript">Нет звука?</button>':''}</div><p class="small muted" style="margin-top:12px">${q.type==='listen'?'Нажмите для воспроизведения. Голос зависит от iOS и установленных языков.':'Оценка — по совпадению слов, не по акценту. Микрофон может требовать интернет.'}</p><p id="speech-status" class="small" role="status"></p></div>`:''}
+      <div class="answer-area">${q.type==='choice'?`<div class="options" role="group" aria-label="Варианты ответа">${options.map((o,i)=>`<button class="option ${s.choice===o?'selected':''} ${locked&&o===q.answer?'correct':''} ${locked&&s.choice===o&&!s.result.correct?'wrong':''}" data-action="choice" data-value="${i}" aria-pressed="${s.choice===o}" ${locked?'disabled':''}><span class="letter">${String.fromCharCode(65+i)}</span><span>${esc(o)}</span></button>`).join('')}</div>`:q.type==='order'?`<div class="token-answer" aria-label="Ваше предложение">${s.tokens.length?s.tokens.map((id,i)=>{const token=words.find(w=>w.id===id);return token?`<button class="token" data-action="unword" data-value="${i}" aria-label="Убрать слово ${esc(token.word)}" ${locked?'disabled':''}>${esc(token.word)}</button>`:'';}).join(''):'<span class="muted small">Нажимайте на слова в нужном порядке</span>'}</div><div class="tokens" aria-label="Слова">${words.filter(w=>!s.tokens.includes(w.id)).map(w=>`<button class="token" data-action="word" data-value="${w.id}" ${locked?'disabled':''}>${esc(w.word)}</button>`).join('')}</div>`:`<label class="sr-only" for="answer-input">Ваш ответ на английском</label><textarea id="answer-input" lang="en" maxlength="2000" placeholder="Ваш ответ на английском…" autocapitalize="off" autocomplete="off" spellcheck="false" ${locked?'disabled':''}>${esc(s.answer)}</textarea>${q.type==='speak'&&!locked?`<button class="btn secondary full" data-action="recognize" style="margin-top:12px">${icon('mic')} Произнести фразу</button><p class="small muted" style="margin-top:10px">Если микрофон недоступен: произнесите вслух, затем напечатайте фразу по памяти. Это самопроверка.</p>`:''}`}</div>
+      ${s.hints?`<div class="hint-box" role="status"><strong>Подсказка ${s.hints}/3 · максимум 50%</strong><p style="margin-top:7px">${s.hints===1?esc(q.hint):s.hints===2?`Начало ответа: <strong lang="en">${esc(partial(q.answer))}…</strong>`:`<strong lang="en">${esc(q.answer)}</strong><br>${esc(q.explanation)}`}</p></div>`:''}
+      ${locked?resultView(q,s):`<div class="question-actions"><button class="btn full" id="check-button" data-action="check" ${hasAnswer(s,q)?'':'disabled'}>Проверить ${icon('arrow')}</button>${test?'<p class="small muted" style="text-align:center">В тесте подсказки недоступны.</p>':`<button class="hint-btn" data-action="hint" ${s.hints>=3?'disabled':''}>${icon('bulb')} ${s.hints?'Следующая подсказка':'Мне нужна подсказка'}${s.hints>=3?' · показан полный разбор':''}</button>`}${audio&&test?'<button class="hint-btn" data-action="audio-unavailable">Звук не воспроизводится</button>':''}</div>`}</article><p class="footer-note">${storageOK?'Прогресс сохраняется автоматически':'Сохранение недоступно — экспортируйте профиль'}</p></main>`;
+    }
+    function partial(answer) { const a=answer.split(' '); return a.length>1?a.slice(0,Math.max(1,Math.floor(a.length/3))).join(' '):answer.slice(0,Math.max(1,Math.ceil(answer.length/3))); }
+    function hasAnswer(s,q) {return q.type==='choice'?s.choice!==null:q.type==='order'?s.tokens.length===q.answer.split(' ').length:!!s.answer.trim();}
+    function resultView(q,s) {
+      const r=s.result, test=['exam','placement'].includes(s.mode);
+      return `<section class="result ${r.correct?'':'fail'}" tabindex="-1" id="answer-result" aria-labelledby="result-heading"><h3 id="result-heading">${icon(r.correct?'check':'bulb')} ${r.correct?(s.hints?'Верно, с поддержкой':'Отлично! Всё верно.'):'Почти. Разберёмся вместе.'}</h3>${!r.correct?`<p>Ваш ответ: ${esc(r.answer)}</p>`:''}<p class="answer" lang="en">${esc(q.answer)}</p><p>${esc(q.explanation)}</p><p class="small">${test?(s.mode==='placement'?'Это ответ для определения уровня; учебный прогресс не меняется.':'Ответ учтён в результате экзамена.'):(r.correct?(s.hints?'Засчитано 50%. Вернёмся к заданию через день.':'Засчитано 100%. Следующее повторение: '+new Date(state.records[q.id].due).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+'.'):'Задание требует закрепления. Оно вернётся через день.')}</p><button class="btn full" data-action="next">${s.mode!=='placement'&&s.index+1===s.ids.length?'Итоги занятия':'Дальше'} ${icon('arrow')}</button></section>`;
+    }
+    function answerValue(s,q) {return q.type==='choice'?s.choice:q.type==='order'?s.tokens.map(id=>q.answer.split(' ')[id]).join(' '):s.answer.trim();}
+    let audioContext=null;
+    function chime(correct) {
+      if(!state.sound)return;
+      try{audioContext ||= new (window.AudioContext||window.webkitAudioContext)();audioContext.resume();const o=audioContext.createOscillator(),g=audioContext.createGain();o.connect(g);g.connect(audioContext.destination);o.frequency.value=correct?660:240;g.gain.setValueAtTime(.035,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.18);o.start();o.stop(audioContext.currentTime+.2);}catch(_){}
+    }
+    function checkAnswer() {
+      const s=state.session,q=current();if(s.result||!hasAnswer(s,q))return;
+      stopVoice();const answer=answerValue(s,q),correct=C.accepts(q,answer),now=Date.now();
+      s.result={correct,answer};if(correct)s.correct++;
+      state.history.push({id:q.id,answer,correct,hints:s.hints,at:now,mode:s.mode});
+      if(!['placement','exam'].includes(s.mode)) {
+        const previous=state.records[q.id];
+        const next=C.recordAnswer(previous,correct,s.hints,now);
+        // Early clean practice does not let the user rush through the spaced intervals.
+        if(previous&&!previous.weak&&correct&&!s.hints&&previous.due>now) {next.stage=previous.stage;next.due=previous.due;}
+        state.records[q.id]=next;
+      }
+      state.activity[C.localDay(now)]=(state.activity[C.localDay(now)]||0)+1;
+      if(s.mode==='placement')s.adaptive=C.placementStep(s.adaptive,correct);
+      save();chime(correct);render(false);$('answer-result')?.focus({preventScroll:true});$('answer-result')?.scrollIntoView({behavior:mediaReduced()?'instant':'smooth',block:'nearest'});
+      $('live').textContent=correct?'Верный ответ.':'Неверный ответ. Показаны правильный ответ и объяснение.';
+    }
+    function nextQuestion() {
+      const s=state.session;if(!s?.result)return;
+      if(s.mode==='placement') {
+        if(s.adaptive.done){completeSession();return;}
+        const level=LEVELS[s.adaptive.level];
+        const candidate=placementPool(level,s.ids)[0];
+        s.ids.push(candidate.id);
+      } else if(s.index+1>=s.ids.length){completeSession();return;}
+      s.index++;s.hints=0;s.answer='';s.choice=null;s.tokens=[];s.result=null;save();render();$('question-heading')?.setAttribute('tabindex','-1');$('question-heading')?.focus({preventScroll:true});
+    }
+    function completeSession() {
+      const s=state.session;if(!s)return;
+      const total=s.mode==='placement'?s.adaptive.answered:s.ids.length,score=Math.round(s.correct/total*100);
+      finished={mode:s.mode,total,correct:s.correct,score,level:s.level,passed:score>=80};
+      if(s.mode==='placement') {state.level=s.adaptive.result||LEVELS[Math.min(5,s.adaptive.level)];state.placement={level:state.level,at:Date.now()};levelFilter=state.level;finished.level=state.level;}
+      if(s.mode==='exam') {
+        state.exams[s.level]={score,best:Math.max(score,state.exams[s.level]?.best??state.exams[s.level]?.score??0),at:Date.now()};
+        if(score>=80) {const i=LEVELS.indexOf(s.level);if(i<5)state.level=LEVELS[i+1];levelFilter=state.level;finished.next=state.level;}
+      }
+      state.session=null;save();view='finished';render();
+    }
+    function finishedView() {
+      const f=finished, placement=f.mode==='placement', exam=f.mode==='exam';
+      return `<section class="card score-card"><span class="eyebrow muted">${placement?'ОТПРАВНАЯ ТОЧКА НАЙДЕНА':exam?'ЭКЗАМЕН ЗАВЕРШЁН':'ЕЩЁ ОДИН ШАГ ВПЕРЁД'}</span><div class="score-circle" style="margin-top:25px">${placement?f.level:f.score+'%'}</div><h1>${placement?`Ваш старт — ${f.level}`:exam?(f.passed?'Новый рубеж взят!':'У вас есть точка роста.'):'Сегодня вы стали увереннее.'}</h1><p>${placement?`Это ориентировочная оценка для выбора упражнений, не официальный CEFR-тест. ${f.total} вопросов, ${f.correct} верных. Если уровень окажется неудобным, измените его в профиле.`:exam?(f.passed?(f.level==='C2'?'Вы прошли экзамен C2 внутри курса. Для свободного владения продолжайте реальную разговорную и письменную практику.':`Экзамен ${f.level} сдан. Теперь рекомендуем ${f.next}. Прежние темы остаются доступны.`):`Верно ${f.correct} из ${f.total}. Нужно не меньше 15 из 18. Потренируйте слабые места и попробуйте снова.`):`Верно ${f.correct} из ${f.total}. Ответы с подсказкой вернутся для закрепления, а чистые — по расписанию повторений.`}</p><button class="btn full" data-action="nav" data-value="${placement?'learn':'home'}">${placement?'Начать мой путь':'На главную'} ${icon('arrow')}</button><button class="btn ghost full" data-action="nav" data-value="${exam&&!f.passed?'learn':'profile'}">${exam&&!f.passed?'Продолжить обучение':'Посмотреть прогресс'}</button></section>`;
+    }
+    function mediaReduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
+    function stopVoice() {
+      clearTimeout(speechTimer);
+      if('speechSynthesis' in window)speechSynthesis.cancel();
+      if(activeRecognition){activeRecognition.onresult=null;activeRecognition.onend=null;activeRecognition.onerror=null;try{activeRecognition.abort();}catch(_){}activeRecognition=null;}
+    }
+    function speak(rate) {
+      stopVoice();
+      if(!('speechSynthesis' in window)){toast('Синтез речи недоступен. Используйте «Нет звука?» для текстовой практики.');return;}
+      const utterance=new SpeechSynthesisUtterance(current().answer);utterance.lang='en-GB';utterance.rate=rate;
+      const voices=speechSynthesis.getVoices();utterance.voice=voices.find(v=>v.lang==='en-GB')||voices.find(v=>v.lang.startsWith('en'))||null;
+      const status=$('speech-status');if(status)status.textContent='Готовим голос…';
+      utterance.onstart=()=>{clearTimeout(speechTimer);if(status)status.textContent='Слушайте…';};
+      utterance.onend=()=>{if(status)status.textContent='Можно прослушать ещё раз.';};
+      utterance.onerror=()=>{clearTimeout(speechTimer);if(status)status.textContent='Голос недоступен. Проверьте звук и загрузку английского голоса в iOS.';};
+      window._currentUtterance=utterance;speechSynthesis.speak(utterance);
+      speechTimer=setTimeout(()=>{if(status)status.textContent='Если звука нет, проверьте громкость и английский голос iOS. Доступен текстовый вариант.';},8000);
+    }
+    function recognize() {
+      stopVoice();const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!Recognition){toast('Распознавание в этом браузере недоступно. Произнесите фразу и напечатайте её для самопроверки.');return;}
+      const rec=new Recognition(),session=state.session;activeRecognition=rec;rec.lang='en-GB';rec.interimResults=false;rec.maxAlternatives=1;
+      const status=$('speech-status');if(status)status.textContent='Слушаем. Произнесите фразу…';
+      rec.onresult=e=>{if(state.session!==session||session.result)return;session.answer=e.results[0][0].transcript;save();const input=$('answer-input');if(input)input.value=session.answer;$('check-button').disabled=!session.answer.trim();if(status)status.textContent='Распознано. Проверьте текст перед отправкой.';};
+      rec.onerror=e=>{if(status)status.textContent=e.error==='not-allowed'?'Микрофон не разрешён. Разрешите доступ в настройках Safari или введите текст.':'Не удалось распознать речь. Попробуйте ещё раз или введите текст.';};
+      rec.onend=()=>{if(activeRecognition===rec)activeRecognition=null;if(status&&status.textContent.startsWith('Слушаем'))status.textContent='Речь не распознана. Попробуйте ещё раз.';};
+      try{rec.start();}catch(_){activeRecognition=null;toast('Микрофон недоступен. Используйте текстовый ввод.');}
+    }
+    function audioFallback() {
+      const s=state.session;if(!s||s.result)return;
+      if(['exam','placement'].includes(s.mode)) {
+        const q=current(),replace=shuffle(Q.filter(x=>x.level===q.level&&['grammar','reading'].includes(x.block)&&!s.ids.includes(x.id)))[0];
+        if(replace){s.ids[s.index]=replace.id;s.answer='';s.choice=null;s.tokens=[];s.hints=0;save();render();toast('Аудиозадание заменено равноуровневым текстовым.');}return;
+      }
+      s.hints=3;save();render(false);toast('Показан текст. Задание будет засчитано максимум на 50%.');
+    }
+    function download(data,filename) {const url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
+    function exportState() {
+      flushTime();
+      if(damagedSave){try{download(localStorage.getItem(KEY)||'{}','english-path-original-save.json');}catch(_){toast('Исходные данные недоступны.');}return;}
+      download(JSON.stringify(state,null,2),`english-path-${C.localDay()}.json`);toast('Резервная копия готова. Сохраните её в «Файлы».');
+    }
+    $('import-file').onchange=async e=>{
+      const file=e.target.files[0];e.target.value='';if(!file)return;
+      if(file.size>15*1024*1024){toast('Файл слишком большой (максимум 15 МБ).');return;}
+      try{const parsed=JSON.parse(await file.text());if(!C.validateState(parsed,Q))throw new Error('schema');
+        confirm('Восстановить профиль?', 'Текущие данные будут заменены импортированными. Сначала экспортируйте текущий профиль, если он вам нужен.',()=>{stopVoice();damagedSave=false;state=parsed;save();applyTheme();levelFilter=state.level||'A1';detail=null;view='profile';render();toast('Профиль восстановлен.');});
+      }catch(_){toast('Не удалось прочитать профиль. Нужен JSON-файл English Path версии 1.');}
+    };
+    $('app').addEventListener('input',e=>{
+      if(e.target.id==='profile-name'){state.name=e.target.value.slice(0,60);save();}
+      if(e.target.id==='answer-input'&&state.session&&!state.session.result){state.session.answer=e.target.value;save();const button=$('check-button');if(button)button.disabled=!hasAnswer(state.session,current());}
+    });
+    $('app').addEventListener('change',e=>{if(e.target.id==='theme'){state.theme=e.target.value;applyTheme();save();}});
+    $('app').addEventListener('keydown',e=>{if(e.target.id==='answer-input'&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();checkAnswer();}});
+    $('app').addEventListener('click',async e=>{
+      const target=e.target.closest('[data-action]');if(!target||target.disabled)return;
+      const action=target.dataset.action,value=target.dataset.value;
+      if(action==='nav'){view=value;detail=null;render();return;}
+      if(action==='placement'){startPlacement();return;}
+      if(action==='manual-level'){const run=()=>{state.level=value;state.placement=null;levelFilter=value;state.session=null;save();render();toast(`Рекомендуемый уровень — ${value}.`);};confirm('Изменить уровень?', 'Прогресс сохранится, но незавершённое занятие будет закрыто. Это самостоятельный выбор, не результат теста.',run);return;}
+      if(action==='resume'){view='session';render();return;}
+      if(action==='pause'){stopVoice();save();view='home';render();return;}
+      if(action==='level'){levelFilter=value;render(false);return;}
+      if(action==='block'){detail=value;levelFilter=target.dataset.level||levelFilter;view='learn';render();return;}
+      if(action==='back-block'){detail=null;render();return;}
+      if(action==='lesson'){start('lesson',lessonList(value),levelFilter);return;}
+      if(action==='single'){const q=byId[value];start('lesson',[q],q.level);return;}
+      if(action==='daily'){start('daily',dailyList());return;}
+      if(action==='review'){start('review',due().slice(0,12));return;}
+      if(action==='weak'){start('review',shuffle(weak()).slice(0,12));return;}
+      if(action==='exam'){startExam();return;}
+      if(action==='sound'){state.sound=!state.sound;save();render(false);return;}
+      if(action==='export'){exportState();return;}
+      if(action==='import'){$('import-file').click();return;}
+      if(action==='reset'){confirm('Удалить весь прогресс?', 'Уровень, ответы, серия дней и настройки будут удалены с этого устройства. Перед сбросом рекомендуем экспортировать профиль.',()=>{stopVoice();damagedSave=false;state=C.blank();save();levelFilter='A1';detail=null;finished=null;view='home';applyTheme();render();toast('Локальные данные сброшены.');});return;}
+      if(action==='history'){view='history';historyPage=0;render();return;}
+      if(action==='history-page'){historyPage+=Number(value);render();return;}
+      if(action==='install'){if(installedPrompt){await installedPrompt.prompt();installedPrompt=null;render(false);}return;}
+      const s=state.session;if(!s||view!=='session')return;
+      if(action==='next'){nextQuestion();return;}
+      if(action==='speak'){speak(Number(value));return;}
+      if(action==='audio-unavailable'||action==='transcript'){audioFallback();return;}
+      if(s.result)return;
+      if(action==='choice'){s.choice=optionList(current())[Number(value)];save();render(false);return;}
+      if(action==='word'){const id=Number(value);if(!s.tokens.includes(id))s.tokens.push(id);save();render(false);return;}
+      if(action==='unword'){s.tokens.splice(Number(value),1);save();render(false);return;}
+      if(action==='hint'){if(!['exam','placement'].includes(s.mode)){s.hints=Math.min(3,s.hints+1);save();render(false);}return;}
+      if(action==='check'){checkAnswer();return;}
+      if(action==='recognize'){recognize();return;}
+    });
+    let lastTick=Date.now(),lastInteraction=Date.now();
+    function flushTime(){const now=Date.now(),elapsed=(now-lastTick)/1000;if(!document.hidden&&now-lastInteraction<120000&&elapsed>0&&elapsed<60){state.seconds+=Math.round(elapsed);}lastTick=now;save();}
+    ['pointerdown','keydown','scroll'].forEach(type=>document.addEventListener(type,()=>{lastInteraction=Date.now();},{passive:true}));
+    setInterval(flushTime,15000);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){const now=Date.now();if(now-lastInteraction<120000&&now-lastTick<60000)state.seconds+=Math.round((now-lastTick)/1000);save();stopVoice();}lastTick=Date.now();});
+    window.addEventListener('pagehide',()=>{flushTime();stopVoice();});
+    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installedPrompt=e;if(view!=='session')render(false);});
+    window.addEventListener('appinstalled',()=>{installedPrompt=null;toast('English Path установлено. Увидимся на следующем занятии!');});
+    function network(){ $('offline-banner').hidden=navigator.onLine; }
+    window.addEventListener('online',network);window.addEventListener('offline',network);network();
+    if('serviceWorker' in navigator&&location.protocol!=='file:') {
+      navigator.serviceWorker.register('./sw.js').then(reg=>{
+        registration=reg;
+        const show=()=>{if(reg.waiting)$('update-banner').hidden=false;};show();
+        reg.addEventListener('updatefound',()=>{const worker=reg.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed'){if(navigator.serviceWorker.controller)show();else toast('Готово: приложение доступно офлайн.');}});});
+      }).catch(()=>toast('Офлайн-кэш не создан. Проверьте HTTPS и наличие всех файлов.'));
+      let reloading=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(window._updating&&!reloading){reloading=true;location.reload();}});
+    }
+    $('update-button').onclick=()=>{const run=()=>{flushTime();window._updating=true;registration?.waiting?.postMessage('SKIP_WAITING');};if(state.session)confirm('Обновить приложение?', 'Текущий ответ и очередь сохранены. После перезагрузки нажмите «Продолжить».',run);else run();};
+    if(location.protocol==='file:')toast('Для установки и офлайн-режима нужен HTTPS или localhost. См. README.');
+    render();
+  });
+  </script>
+</body>
+</html>

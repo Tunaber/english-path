@@ -1,0 +1,7 @@
+# Local artifacts and exported learner profiles are not public source files.
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+english-path-*.json
