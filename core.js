@@ -19,7 +19,7 @@
   }
   function blank() {
     return { version: 1, name: '', level: null, theme: 'system', sound: false,
-      records: {}, lessons: {}, history: [], activity: {}, seconds: 0, exams: {}, session: null,
+      records: {}, lessons: {}, chats: {}, assistantConsent: false, history: [], activity: {}, seconds: 0, exams: {}, session: null,
       created: Date.now(), placement: null };
   }
   function recordAnswer(previous, correct, hints, now = Date.now()) {
@@ -68,7 +68,7 @@
   }
   function migrate(s) {
     // Additive migration: retain every legacy answer, draft and score.
-    return { ...s, lessons: s.lessons || {} };
+    return { ...s, lessons: s.lessons || {}, chats: s.chats || {}, assistantConsent: s.assistantConsent || false };
   }
   function learnedQuestions(questions, lessons, state) {
     const completed = new Set(lessons.filter(l => state.lessons?.[l.id]?.completedAt).map(l => l.id));
@@ -95,6 +95,16 @@
       !s.exams || typeof s.exams !== 'object' || Array.isArray(s.exams)) return false;
     const ids = new Set(questions.map(q => q.id));
     const lessonIds = lessons ? new Set(lessons.map(l => l.id)) : null;
+    if (s.assistantConsent !== undefined && typeof s.assistantConsent !== 'boolean') return false;
+    if (s.chats !== undefined) {
+      if (!s.chats || typeof s.chats !== 'object' || Array.isArray(s.chats) || Object.keys(s.chats).length > 216) return false;
+      for (const [id, chat] of Object.entries(s.chats)) {
+        if ((lessonIds && !lessonIds.has(id)) || !chat || typeof chat.draft !== 'string' || chat.draft.length > 1500 ||
+          !Array.isArray(chat.messages) || chat.messages.length > 20 || !chat.messages.every(m => m &&
+            ['user', 'assistant'].includes(m.role) && typeof m.content === 'string' && m.content.length > 0 &&
+            m.content.length <= 6000 && Number.isFinite(m.at) && m.at > 0)) return false;
+      }
+    }
     if (s.lessons !== undefined) {
       if (!s.lessons || typeof s.lessons !== 'object' || Array.isArray(s.lessons)) return false;
       for (const [id, l] of Object.entries(s.lessons)) {

@@ -12,6 +12,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./oduvan.css">
   <title>English Path — английский в своём ритме</title>
   <style>
     :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--bg:#f5f7fb;--card:#fff;--ink:#17243c;--muted:#637087;--line:#e7ebf2;--blue:#2b5ed9;--blue-soft:#edf2ff;--green:#10745d;--green-soft:#e5f6ef;--orange:#99551a;--orange-soft:#fff1df;--violet:#764dbd;--violet-soft:#f1ebff;--red:#b53c4b;--shadow:0 6px 26px #233c6110;--radius:24px;color-scheme:light}
@@ -29,14 +30,16 @@
   <script src="./grammar.js" defer></script>
   <script src="./course-skills.js" defer></script>
   <script src="./course.js" defer></script>
+  <script src="./oduvan.js" defer></script>
 </head>
 <body>
   <div id="storage-banner" class="banner" role="alert" hidden>Не удалось сохранить данные. Экспортируйте профиль и освободите место в Safari.</div>
   <div id="update-banner" class="banner" hidden><span>Доступна новая версия. Прогресс сохранится.</span><button class="btn secondary" id="update-button">Обновить</button></div>
-  <div id="offline-banner" class="banner" hidden>Вы офлайн. Упражнения и прогресс доступны. Голосовые функции могут требовать интернет.</div>
+  <div id="offline-banner" class="banner" hidden>Вы офлайн. Упражнения и прогресс доступны. Одуван и голосовые функции могут требовать интернет.</div>
   <div id="app"><main class="app-shell"><h1>English Path</h1><p>Загружаем ваш путь…</p><noscript>Для работы приложения включите JavaScript в Safari.</noscript></main></div>
   <div id="live" class="sr-only" role="status" aria-live="polite"></div>
   <div id="toast" class="toast" role="status" hidden></div>
+  <div id="oduvan-root"></div>
   <dialog id="confirm-dialog" aria-labelledby="confirm-title"><h2 id="confirm-title"></h2><p id="confirm-body"></p><div class="row"><button id="confirm-no" class="btn ghost">Отмена</button><button id="confirm-yes" class="btn">Продолжить</button></div></dialog>
   <input type="file" accept="application/json,.json" id="import-file" hidden>
   <script>
@@ -93,7 +96,7 @@
       catch (_) { storageOK = false; $('storage-banner').hidden = false; }
     }
     let view = 'home', detail = null, levelFilter = state.level || 'A1', toastTimer, activeRecognition = null, speechTimer;
-    let installedPrompt = null, registration = null, confirmAction = null, finished = null;
+    let installedPrompt = null, registration = null, confirmAction = null, finished = null, oduvan = null;
     const media = matchMedia('(prefers-color-scheme: dark)');
     function applyTheme() {
       const theme = state.theme === 'system' ? (media.matches ? 'dark' : 'light') : state.theme;
@@ -146,7 +149,7 @@
       <div class="metrics"><div class="card metric">${icon('target')}<div class="value">${n(solved())}</div><div class="label">задач освоено</div></div><div class="card metric">${icon('fire')}<div class="value">${C.streak(state.activity)} <span class="small muted">дн.</span></div><div class="label">ваша серия</div></div><div class="card metric">${icon('clock')}<div class="value">${Math.floor(state.seconds/60)} <span class="small muted">мин</span></div><div class="label">время в фокусе</div></div></div></div>
       <aside class="card today-card"><div class="row between"><span class="eyebrow muted">ПЛАН НА СЕГОДНЯ</span>${icon('calendar')}</div><div><h3>Чуть лучше, чем вчера</h3><p class="small muted" style="margin-top:5px">${today>=12?'Цель дня достигнута. Отличная работа!':`${today} из 12 ответов · в своём темпе`}</p></div>${progressBar(Math.min(100,Math.round(today/12*100)))}<div class="today-steps"><div class="step"><span class="dot">1</span><div><strong>Разобраться в правиле</strong><p>Когда применять, как переводить, с чем сочетать</p></div></div><div class="step"><span class="dot">2</span><div><strong>Применить на примерах</strong><p>Пять связанных заданий с разбором ошибок</p></div></div><div class="step"><span class="dot">3</span><div><strong>Вспомнить пройденное</strong><p>${d?`${d} заданий по расписанию`:'Тесты только по завершённым урокам'}</p></div></div></div><button class="btn secondary" data-action="daily">${learned().length?'Закрепить пройденное':'Открыть первый урок'} ${icon('arrow')}</button></aside></div>
       <div class="section-title row between"><h2>Ваш маршрут</h2><button class="hint-btn" data-action="nav" data-value="learn">Все разделы →</button></div><div class="blocks">${B.slice(0,6).map(b=>blockCard(b,state.level||'A1')).join('')}</div>
-      <div class="card row between" style="margin-top:20px"><div class="grow"><span class="eyebrow muted">ОБЩИЙ ПРОГРЕСС</span><h3 style="margin-top:8px">От A1 до C2, шаг за шагом</h3><p class="small muted" style="margin-top:5px">${L.length} уроков · ${Q.length} заданий · 9 направлений</p><p class="small muted">Пройдено: ${counted(L.filter(done).length,['урок','урока','уроков'])}. Старые ответы сохранены.</p></div><div class="ring" style="--p:${p}"><strong>${p}%</strong></div></div><p style="margin-top:16px"><button class="hint-btn" data-action="placement">Не знаете свой уровень? Пройти диагностический тест</button></p>${installInfo()}<p class="footer-note">Ваши данные остаются на этом устройстве. Ваш темп — правильный.</p>`;
+      <div class="card row between" style="margin-top:20px"><div class="grow"><span class="eyebrow muted">ОБЩИЙ ПРОГРЕСС</span><h3 style="margin-top:8px">От A1 до C2, шаг за шагом</h3><p class="small muted" style="margin-top:5px">${L.length} уроков · ${Q.length} заданий · 9 направлений</p><p class="small muted">Пройдено: ${counted(L.filter(done).length,['урок','урока','уроков'])}. Старые ответы сохранены.</p></div><div class="ring" style="--p:${p}"><strong>${p}%</strong></div></div><p style="margin-top:16px"><button class="hint-btn" data-action="placement">Не знаете свой уровень? Пройти диагностический тест</button></p>${installInfo()}<p class="footer-note">Прогресс — на этом устройстве. Одуван получает вопросы и контекст урока только после вашего согласия.</p>`;
     }
     function learn() {
       if(detail) return blockDetail();
@@ -185,6 +188,7 @@
     }
     function render(scroll=true) {
       stopVoice();
+      oduvan?.sync(view==='session'&&state.session&&!['exam','placement'].includes(state.session.mode)?current()?.lessonId:null);
       if(view==='session'&&state.session) $('app').innerHTML=sessionView();
       else if(view==='finished'&&finished) $('app').innerHTML=`<main class="session-shell screen">${finishedView()}</main>`;
       else { if(view==='session'||view==='finished') view='home'; const body=view==='learn'?learn():view==='review'?review():view==='profile'?profile():view==='history'?historyView():home(); $('app').innerHTML=`<div class="app-shell">${header()}<main class="screen" id="main">${body}</main></div>${nav()}`; }
@@ -229,8 +233,13 @@
     function optionList(q) {return stableShuffle(q.options||[],q.id+'choices');}
     function wordList(q) {return stableShuffle(q.answer.split(' ').map((word,i)=>({word,id:i})),q.id+'words');}
     const modeNames={lesson:'Урок',daily:'Ежедневное закрепление',review:'Тест по пройденному',placement:'Определение уровня',exam:'Итоговый экзамен'};
+    function oduvanEntry(l) {
+      if(!window.EnglishOduvan||['exam','placement'].includes(state.session?.mode))return '';
+      const helped=view==='session'&&state.session&&!state.session.result&&!needsTheory(state.session,current());
+      return `<aside class="oduvan-entry"><span class="oduvan-flower" aria-hidden="true">✺</span><div class="grow"><h2>Что-то осталось непонятным?</h2><p>Одуван объяснит проще и покажет примеры с переводом.</p><button class="btn secondary" data-action="oduvan" data-value="${esc(l.id)}">${icon('chat')} Спросить Одувана${helped?' · подсказка':''}</button></div></aside>`;
+    }
     function theoryContent(l) {
-      return `<div class="lesson-theory"><section><h2>Что это и как переводится</h2><p>${esc(l.rule)}</p></section><section><h2>Когда и с чем использовать</h2><p>${esc(l.use)}</p></section><section><h2>Схема</h2><p class="lesson-pattern">${esc(l.pattern)}</p></section><section><h2>Примеры с переводом</h2><div class="stack">${l.examples.map(e=>`<div class="lesson-example"><p lang="en"><strong>${esc(e.en)}</strong></p><p class="small">${esc(e.ru)}</p></div>`).join('')}</div></section><section class="lesson-warning"><h2>Когда не подходит и где ошибаются</h2><p>${esc(l.avoid)}</p></section>${l.text?`<section><h2>Текст для внимательного чтения</h2><p class="passage" lang="en">${esc(l.text)}</p><p class="small muted">Далее будут вопросы только об этом тексте. Он останется доступен в заданиях.</p></section>`:''}</div>`;
+      return `<div class="lesson-theory">${oduvanEntry(l)}<section><h2>Что это и как переводится</h2><p>${esc(l.rule)}</p></section><section><h2>Когда и с чем использовать</h2><p>${esc(l.use)}</p></section><section><h2>Схема</h2><p class="lesson-pattern">${esc(l.pattern)}</p></section><section><h2>Примеры с переводом</h2><div class="stack">${l.examples.map(e=>`<div class="lesson-example"><p lang="en"><strong>${esc(e.en)}</strong></p><p class="small">${esc(e.ru)}</p></div>`).join('')}</div></section><section class="lesson-warning"><h2>Когда не подходит и где ошибаются</h2><p>${esc(l.avoid)}</p></section>${l.text?`<section><h2>Текст для внимательного чтения</h2><p class="passage" lang="en">${esc(l.text)}</p><p class="small muted">Далее будут вопросы только об этом тексте. Он останется доступен в заданиях.</p></section>`:''}</div>`;
     }
     function needsTheory(s,q) {
       if(['placement','exam'].includes(s.mode)||s.result)return false;
@@ -290,6 +299,7 @@
     }
     function nextQuestion() {
       const s=state.session;if(!s?.result)return;
+      oduvan?.close();
       if(s.mode==='placement') {
         if(s.adaptive.done){completeSession();return;}
         const level=LEVELS[s.adaptive.level];
@@ -403,7 +413,12 @@
       if(action==='history-page'){historyPage+=Number(value);render();return;}
       if(action==='install'){if(installedPrompt){await installedPrompt.prompt();installedPrompt=null;render(false);}return;}
        const s=state.session;if(!s||view!=='session')return;
-       if(action==='theory-ready'){const id=current().lessonId;state.lessons[id]={...state.lessons[id],readAt:state.lessons[id]?.readAt||Date.now()};s.theoryFor=id;save();render();$('question-heading')?.setAttribute('tabindex','-1');$('question-heading')?.focus({preventScroll:true});return;}
+       if(action==='oduvan'){
+         if(!oduvan||['exam','placement'].includes(s.mode)||value!==current().lessonId)return;
+         if(!s.result&&!needsTheory(s,current())){s.hints=Math.max(1,s.hints);save();render(false);toast('Помощь во время ответа: максимум 50%.');}
+         oduvan.open(lessonById[value]);return;
+       }
+       if(action==='theory-ready'){oduvan?.close();const id=current().lessonId;state.lessons[id]={...state.lessons[id],readAt:state.lessons[id]?.readAt||Date.now()};s.theoryFor=id;save();render();$('question-heading')?.setAttribute('tabindex','-1');$('question-heading')?.focus({preventScroll:true});return;}
        if(needsTheory(s,current()))return;
       if(action==='next'){nextQuestion();return;}
       if(action==='speak'){speak(Number(value));return;}
@@ -437,6 +452,9 @@
     }
     $('update-button').onclick=()=>{const run=()=>{flushTime();window._updating=true;registration?.waiting?.postMessage('SKIP_WAITING');};if(state.session)confirm('Обновить приложение?', 'Текущий ответ и очередь сохранены. После перезагрузки нажмите «Продолжить».',run);else run();};
     if(location.protocol==='file:')toast('Для установки и офлайн-режима нужен HTTPS или localhost. См. README.');
+    if(window.EnglishOduvan)oduvan=EnglishOduvan.mount({root:$('oduvan-root'),getState:()=>state,save,
+      endpoint:'https://oduvan-assistant.dambldor972005.workers.dev',
+      confirmClear:action=>confirm('Удалить переписку этого урока?', 'Сообщения и черновик будут удалены только для текущей темы. Учебный прогресс сохранится.',action)});
     render();
   });
   </script>
