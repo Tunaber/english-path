@@ -31,7 +31,14 @@
   <script src="./grammar.js" defer></script>
   <script src="./course-skills.js" defer></script>
   <script src="./course.js" defer></script>
+  <script src="./situations-vocabulary.js" defer></script>
+  <script src="./situations-skills.js" defer></script>
+  <script src="./situations-reading.js" defer></script>
+  <script src="./situations-more.js" defer></script>
+  <script src="./situations.js" defer></script>
   <script src="./practice.js" defer></script>
+  <script src="./speech.js" defer></script>
+  <script src="./feedback.js" defer></script>
   <script src="./oduvan.js" defer></script>
   <script src="./dictionary.js" defer></script>
   <script src="./translator.js" defer></script>
@@ -49,11 +56,11 @@
   <script>
   window.addEventListener('DOMContentLoaded', () => {
     'use strict';
-    if (!window.EnglishCore || !window.EnglishCourse || !window.EnglishPractice) {
+    if (!window.EnglishCore || !window.EnglishCourse || !window.EnglishPractice || !window.EnglishSpeech || !window.EnglishFeedback) {
       document.getElementById('app').innerHTML = '<main class="app-shell"><h1>Не удалось загрузить приложение</h1><p>Обновите страницу с интернетом. При самостоятельном размещении загрузите все файлы курса из репозитория.</p></main>'; return;
     }
     const C = EnglishCore, { questions: Q, lessons: L, BLOCKS: B } = EnglishCourse, LEVELS = C.LEVELS;
-    const PQ=EnglishPractice.questions.map(q=>q.type==='listen'&&!('speechSynthesis' in window)?{...q,type:'input',prompt:q.recallPrompt}:q),AQ=[...Q,...PQ];
+    const PQ=EnglishPractice.questions.map(q=>q.type==='listen'&&!('speechSynthesis' in window)?{...q,type:q.situation?'order':'input',prompt:q.recallPrompt}:q),AQ=[...Q,...PQ];
     const KEY = 'english-path-v1', $ = id => document.getElementById(id);
     const byId = Object.fromEntries(AQ.map(q => [q.id, q]));
     const lessonById = Object.fromEntries(L.map(l => [l.id, l]));
@@ -100,7 +107,7 @@
       try { localStorage.setItem(KEY, JSON.stringify(state)); storageOK = true; $('storage-banner').hidden = true; }
       catch (_) { storageOK = false; $('storage-banner').hidden = false; }
     }
-    let view = 'home', detail = null, levelFilter = state.level || 'A1', toastTimer, activeRecognition = null, speechTimer;
+    let view = 'home', detail = null, levelFilter = state.level || 'A1', toastTimer, recognition = null, speechTimer;
     let installedPrompt = null, registration = null, confirmAction = null, finished = null, oduvan = null, translator = null;
     const media = matchMedia('(prefers-color-scheme: dark)');
     function applyTheme() {
@@ -171,7 +178,7 @@
     }
     function review() {
       const pending=due(), w=weak(), upcoming=learned().filter(q=>state.records[q.id]?.due>Date.now()).sort((a,b)=>state.records[a.id].due-state.records[b.id].due);
-      return `<div class="greeting"><span class="eyebrow muted">ТОЛЬКО ТО, ЧТО ВЫ УЖЕ ПРОШЛИ</span><h1 style="margin-top:12px">Вспомнить. И закрепить.</h1><p class="muted">Урок попадает сюда после теории и всех пяти заданий. Незнакомые темы не добавляются — даже если стартовый тест определил высокий уровень.</p></div><section class="card" style="margin-bottom:20px"><h2>Тест по пройденному материалу</h2><p class="muted" style="margin:12px 0 18px">${L.filter(done).length} завершённых уроков · ${learned().length} доступных заданий. До 12 вопросов из знакомых тем, в том числе ещё не подошедших по расписанию.</p><button class="btn full" data-action="learned-test" ${learned().length?'':'disabled'}>Проверить и закрепить знания ${icon('arrow')}</button>${!learned().length?'<p class="small muted" style="margin-top:12px">Старые результаты сохранены, но для новой программы сначала завершите хотя бы один урок.</p><button class="hint-btn" data-action="new-lesson">Перейти к уроку →</button>':''}</section><div class="two-col"><div class="card"><span class="block-icon green">${icon('repeat')}</span><h2 style="margin:18px 0 8px">${pending.length?`${pending.length} заданий на сегодня`:'По расписанию пока нет заданий'}</h2><p class="muted small" style="margin-bottom:20px">Интервальное повторение: 1 → 3 → 7 → 14 → 30 дней. Только пройденные темы.</p><button class="btn full" data-action="review" ${pending.length?'':'disabled'}>Начать повторение ${icon('arrow')}</button></div><div class="card"><span class="block-icon orange">${icon('bulb')}</span><h2 style="margin:18px 0 8px">${w.length} требуют закрепления</h2><p class="muted small" style="margin-bottom:20px">После ошибки показываем разбор и возвращаемся к правилу. Ответьте без помощи — восстановите 100%.</p><button class="btn secondary full" data-action="weak" ${w.length?'':'disabled'}>Разобрать слабые места</button></div></div><div class="info" style="margin-top:20px">Подсказка или просмотр теории во время ответа дают максимум 50%. После ошибки или помощи — повторение через день. Ранний чистый ответ не переносит назначенное повторение. Чтение теории до начала урока не снижает оценку.</div>
+      return `<div class="greeting"><span class="eyebrow muted">ТОЛЬКО ТО, ЧТО ВЫ УЖЕ ПРОШЛИ</span><h1 style="margin-top:12px">Вспомнить. И закрепить.</h1><p class="muted">Урок попадает сюда после теории и всех пяти заданий. Незнакомые темы не добавляются — даже если стартовый тест определил высокий уровень.</p></div><section class="card" style="margin-bottom:20px"><h2>Новые задачи по пройденным темам</h2><p class="muted" style="margin:12px 0 18px">${L.filter(done).length} завершённых уроков · ${EnglishPractice.transferPool(state).length} заданий в отдельном проверочном банке. До 12 вопросов с другими примерами — не из урока и не из дополнительной практики. Сначала ещё не решённые проверочные вопросы; после исчерпания банка они повторяются.</p><button class="btn full" data-action="learned-test" ${L.some(done)?'':'disabled'}>Проверить знания на новых примерах ${icon('arrow')}</button>${!L.some(done)?'<p class="small muted" style="margin-top:12px">Старые результаты сохранены, но сначала завершите хотя бы один урок.</p><button class="hint-btn" data-action="new-lesson">Перейти к уроку →</button>':''}</section><div class="two-col"><div class="card"><span class="block-icon green">${icon('repeat')}</span><h2 style="margin:18px 0 8px">${pending.length?`${pending.length} заданий на сегодня`:'По расписанию пока нет заданий'}</h2><p class="muted small" style="margin-bottom:20px">Интервальное повторение прежних заданий: 1 → 3 → 7 → 14 → 30 дней. Только пройденные темы.</p><button class="btn full" data-action="review" ${pending.length?'':'disabled'}>Начать повторение ${icon('arrow')}</button></div><div class="card"><span class="block-icon orange">${icon('bulb')}</span><h2 style="margin:18px 0 8px">${w.length} требуют закрепления</h2><p class="muted small" style="margin-bottom:20px">Здесь намеренно возвращаются задания с ошибкой или подсказкой. Ответьте без помощи — восстановите 100%.</p><button class="btn secondary full" data-action="weak" ${w.length?'':'disabled'}>Разобрать слабые места</button></div></div><div class="info" style="margin-top:20px">Подсказка или просмотр теории во время ответа дают максимум 50%. После ошибки или помощи — повторение через день. Ранний чистый ответ не переносит назначенное повторение. Чтение теории до начала урока не снижает оценку.</div>
       <div class="section-title row between"><h2>${pending.length?'Готовы к повторению':'Ближайшие повторения'}</h2><span class="small muted">${pending.length?'До 12 за подход':''}</span></div><div class="list">${(pending.length?pending:upcoming).slice(0,20).map(q=>`<button class="list-row row" data-action="single" data-value="${q.id}"><span class="block-icon ${block(q.block).color}">${icon(block(q.block).icon)}</span><div class="grow"><h3 style="font-size:14px">${esc(lessonById[q.lessonId].title)} · ${q.level}</h3><p class="meta">${block(q.block).title}${state.records[q.id].weak?' · требует закрепления':''}</p></div><span class="end">${state.records[q.id].due<=Date.now()?'Сейчас':new Date(state.records[q.id].due).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}</span></button>`).join('')||'<div class="card empty"><p>Завершите первый урок — и мы составим расписание.</p><button class="btn secondary" data-action="nav" data-value="learn">К обучению</button></div>'}</div>`;
     }
     function profile() {
@@ -208,7 +215,7 @@
         }
       }
       if(view==='home'){
-        const hero=$('app').querySelector('.hero p');if(hero)hero.textContent='Короткая теория → примеры и типичные ошибки → 5 основных заданий. Затем ещё 10 упражнений по желанию — в каждом уроке.';
+        const hero=$('app').querySelector('.hero p');if(hero)hero.textContent='Короткая теория → примеры → 5 основных заданий. Затем 24 задания на других примерах — по желанию в каждом уроке.';
       }
       if(view==='session'&&state.session?.practiceFor){const title=$('app').querySelector('.session-top strong');if(title)title.textContent='Дополнительная практика';}
       if(translator&&EnglishTranslator.allowed(state.session?.mode)){
@@ -247,7 +254,7 @@
     }
     function practiceButton(lesson){
       if(!lesson||!EnglishPractice.byLesson[lesson.id]?.length)return '';
-      return `<button class="btn secondary full practice-button" data-action="extra-practice" data-value="${esc(lesson.id)}" ${done(lesson)?'':'disabled'}>Ещё 10 заданий по этой теме${done(lesson)?'':' · после урока'}</button>`;
+      return `<button class="btn secondary full practice-button" data-action="extra-practice" data-value="${esc(lesson.id)}" ${done(lesson)?'':'disabled'}>24 задания по этой теме${done(lesson)?'':' · после урока'}</button>`;
     }
     function extraPractice(id){
       const lesson=lessonById[id];if(!lesson||!done(lesson)){toast('Сначала завершите пять основных заданий урока.');return;}
@@ -301,10 +308,13 @@
       <article class="card question"><div class="question-meta row between"><span class="pill">${block(q.block).title}</span><span class="eyebrow muted">${typeNames[q.type]}</span></div><p class="small muted">${esc(lesson.title)}</p><h1 id="question-heading">${esc(q.prompt)}</h1>
       ${q.passage?`<div class="passage" lang="en">${esc(q.passage)}</div>`:''}
       ${audio?`<div class="audio-panel"><div class="row"><button class="btn" data-action="speak" data-value="1" aria-label="Прослушать образец">${icon('volume')} Слушать</button><button class="btn secondary" data-action="speak" data-value="0.75">Медленнее</button>${(q.type==='listen'||q.audioText)&&!test?'<button class="hint-btn" data-action="transcript">Нет звука?</button>':''}</div><p class="small muted" style="margin-top:12px">${q.type==='speak'?'Оценка — по совпадению слов, не по акценту. Микрофон может требовать интернет.':'Нажмите для воспроизведения. Голос зависит от iOS и установленных языков.'}</p><p id="speech-status" class="small" role="status"></p></div>`:''}
-      <div class="answer-area">${q.type==='choice'?`<div class="options" role="group" aria-label="Варианты ответа">${options.map((o,i)=>`<button class="option ${s.choice===o?'selected':''} ${locked&&o===q.answer?'correct':''} ${locked&&s.choice===o&&!s.result.correct?'wrong':''}" data-action="choice" data-value="${i}" aria-pressed="${s.choice===o}" ${locked?'disabled':''}><span class="letter">${String.fromCharCode(65+i)}</span><span>${esc(o)}</span></button>`).join('')}</div>`:q.type==='order'?`<div class="token-answer" aria-label="Ваше предложение">${s.tokens.length?s.tokens.map((id,i)=>{const token=words.find(w=>w.id===id);return token?`<button class="token" data-action="unword" data-value="${i}" aria-label="Убрать слово ${esc(token.word)}" ${locked?'disabled':''}>${esc(token.word)}</button>`:'';}).join(''):'<span class="muted small">Нажимайте на слова в нужном порядке</span>'}</div><div class="tokens" aria-label="Слова">${words.filter(w=>!s.tokens.includes(w.id)).map(w=>`<button class="token" data-action="word" data-value="${w.id}" ${locked?'disabled':''}>${esc(w.word)}</button>`).join('')}</div>`:`<label class="sr-only" for="answer-input">Ваш ответ на английском</label><textarea id="answer-input" lang="en" maxlength="2000" placeholder="Ваш ответ на английском…" autocapitalize="off" autocomplete="off" spellcheck="false" ${locked?'disabled':''}>${esc(s.answer)}</textarea>${q.type==='speak'&&!locked?`<button class="btn secondary full" data-action="recognize" style="margin-top:12px">${icon('mic')} Произнести фразу</button><p class="small muted" style="margin-top:10px">Если микрофон недоступен: произнесите вслух, затем напечатайте фразу по памяти. Это самопроверка.</p>`:''}`}</div>
+      <div class="answer-area">${q.type==='choice'?`<div class="options" role="group" aria-label="Варианты ответа">${options.map((o,i)=>`<button class="option ${s.choice===o?'selected':''} ${locked&&o===q.answer?'correct':''} ${locked&&s.choice===o&&!s.result.correct?'wrong':''}" data-action="choice" data-value="${i}" aria-pressed="${s.choice===o}" ${locked?'disabled':''}><span class="letter">${String.fromCharCode(65+i)}</span><span>${esc(o)}</span></button>`).join('')}</div>`:q.type==='order'?`<div class="token-answer" aria-label="Ваше предложение">${s.tokens.length?s.tokens.map((id,i)=>{const token=words.find(w=>w.id===id);return token?`<button class="token" data-action="unword" data-value="${i}" aria-label="Убрать слово ${esc(token.word)}" ${locked?'disabled':''}>${esc(token.word)}</button>`:'';}).join(''):'<span class="muted small">Нажимайте на слова в нужном порядке</span>'}</div><div class="tokens" aria-label="Слова">${words.filter(w=>!s.tokens.includes(w.id)).map(w=>`<button class="token" data-action="word" data-value="${w.id}" ${locked?'disabled':''}>${esc(w.word)}</button>`).join('')}</div>`:`<label class="sr-only" for="answer-input">Ваш ответ на английском</label><textarea id="answer-input" lang="en" maxlength="2000" placeholder="Ваш ответ на английском…" autocapitalize="off" autocomplete="off" spellcheck="false" ${locked?'disabled':''}>${esc(s.answer)}</textarea>${q.type==='speak'&&!locked?speechControls():''}`}</div>
       ${s.hints?`<div class="hint-box" role="status"><strong>Подсказка ${s.hints}/3 · максимум 50%</strong><p style="margin-top:7px">${s.hints===1?esc(q.hint):s.hints===2?`Начало ответа: <strong lang="en">${esc(partial(q.answer))}…</strong>`:`${q.audioText?`Текст записи: <span lang="en">${esc(q.audioText)}</span><br>`:''}<strong lang="en">${esc(q.answer)}</strong><br>${esc(q.explanation)}`}</p></div>`:''}
       ${!test&&!locked?`<div class="lesson-help"><button class="hint-btn" data-action="theory-hint">${icon('book')} Вспомнить правило · как подсказка</button>${s.showTheory?theoryContent(lesson):''}</div>`:''}
       ${locked?resultView(q,s):`<div class="question-actions"><button class="btn full" id="check-button" data-action="check" ${hasAnswer(s,q)?'':'disabled'}>Проверить ${icon('arrow')}</button>${test?'<p class="small muted" style="text-align:center">В тесте подсказки недоступны.</p>':`<button class="hint-btn" data-action="hint" ${s.hints>=3?'disabled':''}>${icon('bulb')} ${s.hints?'Следующая подсказка':'Мне нужна подсказка'}${s.hints>=3?' · показан полный разбор':''}</button>`}${audio&&test?'<button class="hint-btn" data-action="audio-unavailable">Звук не воспроизводится</button>':''}</div>`}</article><p class="footer-note">${storageOK?'Прогресс сохраняется автоматически':'Сохранение недоступно — экспортируйте профиль'}</p></main>`;
+    }
+    function speechControls(){
+      return `<button class="btn secondary full" data-action="recognize" aria-pressed="false" aria-describedby="recognition-status" style="margin-top:12px">${icon('mic')} Произнести фразу</button><p id="recognition-status" class="small" role="status" aria-live="polite" style="margin-top:10px"></p><p class="small muted" style="margin-top:10px">Распознавание зависит от браузера, разрешений и иногда интернета. Текст можно исправить перед проверкой; совпадение слов не оценивает акцент.</p><details class="lesson-help"><summary>Не работает микрофон? Диктовка iPhone</summary><p class="small">${esc(EnglishSpeech.fallback)} Диктовка включается в настройках iPhone → Основные → Клавиатура → Включить диктовку; добавьте английскую клавиатуру. Если системный микрофон отсутствует, проверьте ограничения устройства. Браузерную запись можно попробовать в Safari: https://tunaber.github.io/english-path/.</p></details><button class="hint-btn" data-action="keyboard-dictation">Ввести ответ / открыть клавиатуру</button>`;
     }
     function partial(answer) { const a=answer.split(' '); return a.length>1?a.slice(0,Math.max(1,Math.floor(a.length/3))).join(' '):answer.slice(0,Math.max(1,Math.ceil(answer.length/3))); }
     function hasAnswer(s,q) {return q.type==='choice'?s.choice!==null:q.type==='order'?s.tokens.length===q.answer.split(' ').length:!!s.answer.trim();}
@@ -316,8 +326,16 @@
     }
     function resultView(q,s) {
       const r=s.result, test=['exam','placement'].includes(s.mode);
-      const lesson=lessonById[q.lessonId],difference=!r.correct?C.answerDifference(q,r.answer):null;
-      return `<section class="result ${r.correct?'':'fail'}" tabindex="-1" id="answer-result" aria-labelledby="result-heading"><h3 id="result-heading">${icon(r.correct?'check':'bulb')} ${r.correct?(s.hints?'Верно, с поддержкой':'Отлично! Всё верно.'):'Есть ошибка. Разберём по шагам.'}</h3>${!r.correct?`<p><strong>Ваш ответ:</strong> ${esc(r.answer)}</p>`:''}<p class="small"><strong>Учебный эталон:</strong></p><p class="answer" lang="en">${esc(q.answer)}</p><p><strong>Почему здесь так:</strong> ${esc(q.explanation)}</p>${!r.correct?`${difference?`<p><strong>Где начинается отличие:</strong> позиция ${difference.position}. ${difference.actual?`В вашем ответе «${esc(difference.actual)}».`:'На этом месте ответ обрывается.'} ${difference.expected?`В эталоне «${esc(difference.expected)}».`:'В эталоне предложение уже закончено.'} ${q.type==='order'?'Проверьте порядок слов.':'Это сравнение с учебной формулировкой, а не утверждение, что любые другие переводы невозможны.'}</p>`:'<p>В этом задании выбранный вариант не выражает нужное значение или не соответствует конструкции. Сопоставьте объяснение выше с правилом ниже.</p>'}<p><strong>Правило:</strong> ${esc(lesson.rule)}</p><p><strong>Как применить:</strong> ${esc(lesson.use)}</p><p class="lesson-pattern">${esc(lesson.pattern)}</p><p><strong>С чем не путать:</strong> ${esc(lesson.avoid)}</p><div class="lesson-example"><p lang="en">${esc(lesson.examples[0].en)}</p><p class="small">${esc(lesson.examples[0].ru)}</p></div>`:''}<details class="lesson-help"><summary>Перечитать весь урок с примерами</summary>${theoryContent(lesson)}</details><p class="small">${test?(s.mode==='placement'?'Диагностика не отмечает тему пройденной и не добавляет её в повторение.':'Ответ учтён в результате экзамена.'):(r.correct?(s.hints?'Засчитано 50%. Для полного закрепления ответьте без помощи.':'Засчитано 100%. Следующее повторение: '+new Date(state.records[q.id].due).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+'.'):'Задание требует закрепления. После завершения урока оно появится в повторении через день.')}</p><button class="btn full" data-action="next">${s.mode!=='placement'&&s.index+1===s.ids.length?'Итоги занятия':'Дальше'} ${icon('arrow')}</button></section>`;
+      const lesson=lessonById[q.lessonId],feedback=EnglishFeedback.explain(q,r.answer,lesson);
+      return `<section class="result ${r.correct?'':'fail'}" tabindex="-1" id="answer-result" aria-labelledby="result-heading">
+        <h3 id="result-heading">${icon(r.correct?'check':'bulb')} ${r.correct?(s.hints?'Верно, с поддержкой':'Отлично! Всё верно.'):'Нужно исправить'}</h3>
+        ${!r.correct?`<p><strong>Ваш ответ:</strong> ${esc(r.answer)}</p>`:''}
+        <p><strong>${r.correct?'Верный ответ':'Правильный вариант'}:</strong></p><p class="answer" lang="en">${esc(q.answer)}</p>
+        ${!r.correct&&feedback.difference?`<p class="small">${esc(feedback.difference)}</p>`:''}
+        <p><strong>Почему:</strong> ${esc(feedback.reason)}</p>
+        <details class="lesson-help"><summary>Правило и примеры — подробнее</summary>${theoryContent(lesson)}</details>
+        <p class="small">${test?(s.mode==='placement'?'Диагностика не отмечает тему пройденной.':'Ответ учтён в результате экзамена.'):(r.correct?(s.hints?'Засчитано 50%. Без помощи — 100%.':'Засчитано 100%. Повторение: '+new Date(state.records[q.id].due).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+'.'):'Вернёмся к заданию в повторении после завершения урока.')}</p>
+        <button class="btn full" data-action="next">${s.mode!=='placement'&&s.index+1===s.ids.length?'Итоги занятия':'Дальше'} ${icon('arrow')}</button></section>`;
     }
     function answerValue(s,q) {return q.type==='choice'?s.choice:q.type==='order'?s.tokens.map(id=>q.answer.split(' ')[id]).join(' '):s.answer.trim();}
     let audioContext=null;
@@ -370,7 +388,7 @@
       const f=finished, placement=f.mode==='placement', exam=f.mode==='exam';
       if(f.practiceFor){
         const l=lessonById[f.practiceFor],bank=EnglishPractice.byLesson[l.id],mastered=bank.filter(q=>state.records[q.id]?.credit===1).length;
-        return `<section class="card score-card"><span class="eyebrow muted">ДОПОЛНИТЕЛЬНАЯ ПРАКТИКА</span><div class="score-circle" style="margin-top:25px">${f.score}%</div><h1>${esc(l.title)}</h1><p>Верно ${f.correct} из ${f.total}. В дополнительном банке темы закреплено без помощи: ${mastered} из ${bank.length}. Это практика знакомых примеров, а не новый обязательный урок.</p><p class="small muted">Основные пять заданий и их прогресс не сбрасываются. В следующем подходе сначала получаете ещё не решённые задания, затем слабые и самые давние.</p><div class="lesson-actions">${practiceButton(l)}${f.weakIds.length?'<button class="btn full" data-action="retry-errors">Разобрать ошибки этого подхода</button>':''}<button class="btn ghost full" data-action="block" data-value="${l.block}" data-level="${l.level}">К урокам раздела</button><button class="btn ghost full" data-action="nav" data-value="home">На главную</button></div></section>`;
+        return `<section class="card score-card"><span class="eyebrow muted">ДОПОЛНИТЕЛЬНАЯ ПРАКТИКА</span><div class="score-circle" style="margin-top:25px">${f.score}%</div><h1>${esc(l.title)}</h1><p>Верно ${f.correct} из ${f.total}. В новом дополнительном банке темы закреплено без помощи: ${mastered} из ${bank.length}. В каждом подходе — разные ситуации на изученное правило, а не многократное повторение двух примеров.</p><p class="small muted">Основные пять заданий и их прогресс не сбрасываются. В следующем подходе сначала получаете ещё не решённые задания, затем слабые и самые давние. После исчерпания банка примеры повторяются. Для проверки знаний есть отдельные вопросы в разделе повторения.</p><div class="lesson-actions">${practiceButton(l)}${f.weakIds.length?'<button class="btn full" data-action="retry-errors">Разобрать ошибки этого подхода</button>':''}<button class="btn ghost full" data-action="block" data-value="${l.block}" data-level="${l.level}">К урокам раздела</button><button class="btn ghost full" data-action="nav" data-value="home">На главную</button></div></section>`;
       }
       if(f.lessonId){
         const l=lessonById[f.lessonId],next=L.find(x=>x.level===l.level&&x.block===l.block&&!done(x));
@@ -382,7 +400,7 @@
     function stopVoice() {
       clearTimeout(speechTimer);
       if('speechSynthesis' in window)speechSynthesis.cancel();
-      if(activeRecognition){activeRecognition.onresult=null;activeRecognition.onend=null;activeRecognition.onerror=null;try{activeRecognition.abort();}catch(_){}activeRecognition=null;}
+      recognition?.cancel();
     }
     function speak(rate) {
       stopVoice();
@@ -397,14 +415,14 @@
       speechTimer=setTimeout(()=>{if(status)status.textContent='Если звука нет, проверьте громкость и английский голос iOS. Доступен текстовый вариант.';},8000);
     }
     function recognize() {
-      stopVoice();const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-      if(!Recognition){toast('Распознавание в этом браузере недоступно. Произнесите фразу и напечатайте её для самопроверки.');return;}
-      const rec=new Recognition(),session=state.session;activeRecognition=rec;rec.lang='en-GB';rec.interimResults=false;rec.maxAlternatives=1;
-      const status=$('speech-status');if(status)status.textContent='Слушаем. Произнесите фразу…';
-      rec.onresult=e=>{if(state.session!==session||session.result)return;session.answer=e.results[0][0].transcript;save();const input=$('answer-input');if(input)input.value=session.answer;$('check-button').disabled=!session.answer.trim();if(status)status.textContent='Распознано. Проверьте текст перед отправкой.';};
-      rec.onerror=e=>{if(status)status.textContent=e.error==='not-allowed'?'Микрофон не разрешён. Разрешите доступ в настройках Safari или введите текст.':'Не удалось распознать речь. Попробуйте ещё раз или введите текст.';};
-      rec.onend=()=>{if(activeRecognition===rec)activeRecognition=null;if(status&&status.textContent.startsWith('Слушаем'))status.textContent='Речь не распознана. Попробуйте ещё раз.';};
-      try{rec.start();}catch(_){activeRecognition=null;toast('Микрофон недоступен. Используйте текстовый ввод.');}
+      if(recognition?.active){recognition.stop();return;}
+      stopVoice();const session=state.session,id=current().id;
+      const valid=()=>state.session===session&&!session.result&&current()?.id===id&&view==='session';
+      recognition=EnglishSpeech.create({onState:({message,active})=>{
+        if(!valid())return;const status=$('recognition-status');if(status)status.textContent=message;
+        const button=document.querySelector('[data-action="recognize"]');if(button){button.textContent=active?'Остановить запись':'Произнести фразу';button.setAttribute('aria-pressed',String(active));}
+      },onText:text=>{if(!valid())return;session.answer=text;save();const input=$('answer-input');if(input)input.value=text;const check=$('check-button');if(check)check.disabled=!text.trim();}});
+      recognition.start();
     }
     function audioFallback() {
       const s=state.session;if(!s||s.result)return;
@@ -429,7 +447,7 @@
     };
     $('app').addEventListener('input',e=>{
       if(e.target.id==='profile-name'){state.name=e.target.value.slice(0,60);save();}
-      if(e.target.id==='answer-input'&&state.session&&!state.session.result){state.session.answer=e.target.value;save();const button=$('check-button');if(button)button.disabled=!hasAnswer(state.session,current());}
+      if(e.target.id==='answer-input'&&state.session&&!state.session.result){recognition?.cancel();state.session.answer=e.target.value;save();const button=$('check-button');if(button)button.disabled=!hasAnswer(state.session,current());}
     });
     $('app').addEventListener('change',e=>{if(e.target.id==='theme'){state.theme=e.target.value;applyTheme();save();}});
     $('app').addEventListener('keydown',e=>{if(e.target.id==='answer-input'&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();checkAnswer();}});
@@ -450,8 +468,8 @@
        if(action==='extra-practice'){extraPractice(value);return;}
        if(action==='single'){const q=byId[value];if(done(lessonById[q.lessonId]))start('review',[q],q.level);else openLesson(q.lessonId);return;}
        if(action==='daily'){if(learned().length)start('daily',dailyList());else openLesson(nextLesson()?.id);return;}
-       if(action==='learned-test'){start('review',shuffle(learned()).slice(0,12));return;}
-       if(action==='learned-block'){start('review',shuffle(learned().filter(q=>q.block===value&&q.level===levelFilter)).slice(0,12),levelFilter);return;}
+       if(action==='learned-test'){start('review',shuffle(EnglishPractice.selectTransfer(state).map(q=>byId[q.id])));return;}
+       if(action==='learned-block'){start('review',shuffle(EnglishPractice.selectTransfer(state,{block:value,level:levelFilter}).map(q=>byId[q.id])),levelFilter);return;}
        if(action==='retry-errors'&&finished?.weakIds){start('review',finished.weakIds.map(id=>byId[id]),finished.level);return;}
       if(action==='review'){start('review',due().slice(0,12));return;}
       if(action==='weak'){start('review',shuffle(weak()).slice(0,12));return;}
@@ -481,7 +499,8 @@
       if(action==='unword'){s.tokens.splice(Number(value),1);save();render(false);return;}
       if(action==='hint'){if(!['exam','placement'].includes(s.mode)){s.hints=Math.min(3,s.hints+1);save();render(false);}return;}
       if(action==='check'){checkAnswer();return;}
-      if(action==='recognize'){recognize();return;}
+       if(action==='recognize'){recognize();return;}
+       if(action==='keyboard-dictation'){stopVoice();const status=$('recognition-status');if(status)status.textContent=EnglishSpeech.fallback;$('answer-input')?.focus();return;}
     });
     let lastTick=Date.now(),lastInteraction=Date.now();
     function flushTime(){const now=Date.now(),elapsed=(now-lastTick)/1000;if(!document.hidden&&now-lastInteraction<120000&&elapsed>0&&elapsed<60){state.seconds+=Math.round(elapsed);}lastTick=now;save();}

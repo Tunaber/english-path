@@ -8,9 +8,10 @@ const corpus=require('../scripts/word-corpus.cjs');
 const C=require('../core.js');
 
 test('Every English token in the current course has a local dictionary entry',()=>{
-  assert.ok(Object.keys(corpus).length>2000);
+  assert.ok(Object.keys(corpus).length>4600);
   for(const word of Object.keys(corpus))assert.ok(T.lookup(word).found,word);
-  assert.ok(fs.statSync(path.join(__dirname,'../dictionary.js')).size<220000);
+  // The expanded 24+8 banks need more vocabulary; retain a bounded offline payload.
+  assert.ok(fs.statSync(path.join(__dirname,'../dictionary.js')).size<400000);
 });
 test('Tokenization preserves contractions, hyphens, text offsets and surrounding punctuation',()=>{
   const text='Слово: “I’m” — student; eleven-year-old. Can’t?';
