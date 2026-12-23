@@ -42,4 +42,19 @@ test('The section stylesheet is included after base styles and in the atomic off
   const sw=fs.readFileSync(require.resolve('../sw.js'),'utf8');
   assert.ok(html.indexOf('href="./sections.css"')>html.indexOf('</style>'));
   assert.ok(sw.includes("'./sections.css'"));
+  assert.match(sw,/cache\.addAll\(FILES\.map\(path => new Request\(path, \{cache:'reload'\}\)\)\)/);
+});
+test('A new worker reloads the complete asset bundle instead of reusing stale HTTP-cached HTML',async()=>{
+  const handlers={},batches=[];
+  require('node:vm').runInNewContext(fs.readFileSync(require.resolve('../sw.js'),'utf8'),{
+    self:{addEventListener:(name,handler)=>{handlers[name]=handler;}},
+    caches:{open:async()=>({addAll:async requests=>{batches.push(requests);}})},
+    Request:class{constructor(url,options){this.url=url;this.cache=options.cache;}}
+  });
+  let installation;
+  handlers.install({waitUntil:promise=>{installation=promise;}});
+  await installation;
+  assert.equal(batches.length,1);
+  for(const path of ['./','./index.html','./sections.css','./core.js'])assert.ok(batches[0].some(r=>r.url===path));
+  assert.ok(batches[0].every(r=>r.cache==='reload'));
 });
