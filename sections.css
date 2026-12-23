@@ -1,0 +1,79 @@
+/* Nine quiet palettes. Section identity is separate from success/error colours.
+   No fonts, images or external requests: the same treatment works offline. */
+[data-section="grammar"]{--section-accent:#465b9c;--section-soft:#edf0fa;--section-line:#d7dff0;--section-rgb:86 108 171;--section-shape:22px;--section-tilt:-12deg}
+[data-section="vocabulary"]{--section-accent:#8a602c;--section-soft:#fbf2e4;--section-line:#eadac0;--section-rgb:163 125 71;--section-shape:50%;--section-tilt:12deg}
+[data-section="sentences"]{--section-accent:#735b99;--section-soft:#f2edf8;--section-line:#e1d7ec;--section-rgb:132 107 164;--section-shape:15px;--section-tilt:35deg}
+[data-section="listening"]{--section-accent:#286e71;--section-soft:#e8f4f3;--section-line:#cce2e0;--section-rgb:63 132 131;--section-shape:50% 50% 18px 18px;--section-tilt:0deg}
+[data-section="reading"]{--section-accent:#4e7057;--section-soft:#edf4ea;--section-line:#d4e2d0;--section-rgb:104 139 106;--section-shape:7px 30px;--section-tilt:-18deg}
+[data-section="writing"]{--section-accent:#94596c;--section-soft:#f8edf1;--section-line:#ecd5dd;--section-rgb:163 108 129;--section-shape:28px 8px;--section-tilt:18deg}
+[data-section="speaking"]{--section-accent:#9b5b40;--section-soft:#fbefe8;--section-line:#efd8c9;--section-rgb:172 113 83;--section-shape:45% 55% 40% 60%;--section-tilt:-20deg}
+[data-section="dialogue"]{--section-accent:#376e88;--section-soft:#eaf3f8;--section-line:#cfe1eb;--section-rgb:80 132 157;--section-shape:24px 24px 6px 24px;--section-tilt:10deg}
+[data-section="culture"]{--section-accent:#736735;--section-soft:#f4f1e4;--section-line:#e4debf;--section-rgb:143 132 79;--section-shape:50% 50% 10px 10px;--section-tilt:-20deg}
+
+:root[data-theme="dark"] [data-section="grammar"]{--section-accent:#a8b8ed;--section-soft:#252f49;--section-line:#3c4b6c}
+:root[data-theme="dark"] [data-section="vocabulary"]{--section-accent:#e5bf87;--section-soft:#373126;--section-line:#574a35}
+:root[data-theme="dark"] [data-section="sentences"]{--section-accent:#c8b3e3;--section-soft:#322d43;--section-line:#4d425e}
+:root[data-theme="dark"] [data-section="listening"]{--section-accent:#8ecbc7;--section-soft:#20383c;--section-line:#36545a}
+:root[data-theme="dark"] [data-section="reading"]{--section-accent:#add0ab;--section-soft:#29382f;--section-line:#425746}
+:root[data-theme="dark"] [data-section="writing"]{--section-accent:#dfadc0;--section-soft:#3b2d3a;--section-line:#5d4352}
+:root[data-theme="dark"] [data-section="speaking"]{--section-accent:#e8b299;--section-soft:#3c302d;--section-line:#60473b}
+:root[data-theme="dark"] [data-section="dialogue"]{--section-accent:#9fc9df;--section-soft:#243443;--section-line:#3b5166}
+:root[data-theme="dark"] [data-section="culture"]{--section-accent:#d4c896;--section-soft:#343429;--section-line:#51513c}
+
+/* A tinted paper tile, not a fully saturated colour block. */
+.block[data-section]{position:relative;isolation:isolate;overflow:hidden;border-color:var(--section-line);background:linear-gradient(145deg,var(--section-soft),var(--card) 78%)}
+.block[data-section]::before,.section-hero::before{content:"";position:absolute;z-index:-1;pointer-events:none;width:110px;height:110px;right:-33px;top:-30px;border:1px solid var(--section-line);border-radius:var(--section-shape);transform:rotate(var(--section-tilt));box-shadow:0 0 0 13px rgb(var(--section-rgb) / .04),0 0 0 27px rgb(var(--section-rgb) / .025)}
+.block[data-section]:hover{border-color:var(--section-accent)}
+.block[data-section]:focus-visible{outline-color:var(--section-accent)}
+.block-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.section-number{font-size:11px;letter-spacing:1.5px;font-weight:650;color:var(--section-accent);font-variant-numeric:tabular-nums}
+.block[data-section] .block-icon,.section-hero .block-icon{color:var(--section-accent);background:var(--section-soft);border:1px solid var(--section-line);box-shadow:0 3px 8px rgb(var(--section-rgb) / .05),inset 0 1px 0 rgb(255 255 255 / .12)}
+.block[data-section] .progress{background:var(--section-line)}
+.block[data-section] .progress>span{background:var(--section-accent)}
+.block[data-section] .row strong{color:var(--section-accent)}
+
+/* Only the learning canvas is tinted. Brand, main navigation and chat stay familiar. */
+body[data-section]{background-image:radial-gradient(ellipse at 90% 0,rgb(var(--section-rgb) / .09),transparent 58%);background-repeat:no-repeat;background-size:100% 720px}
+.section-page{--blue:var(--section-accent);--blue-soft:var(--section-soft)}
+.section-page .back-heading .icon-btn{color:var(--section-accent);border-color:var(--section-line)}
+.section-hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(130deg,var(--section-soft),var(--card) 80%);border-color:var(--section-line);padding:28px}
+.section-hero::before{width:240px;height:240px;right:-65px;top:-85px;box-shadow:0 0 0 22px rgb(var(--section-rgb) / .04),0 0 0 46px rgb(var(--section-rgb) / .025)}
+.section-hero-top{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.section-hero-top .block-icon{width:54px;height:54px;border-radius:18px}
+.section-hero-top .pill{margin-left:auto;background:var(--card);border:1px solid var(--section-line);color:var(--section-accent)}
+.section-caption{font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--section-accent)}
+.section-hero h1{font-size:34px;max-width:560px}
+.section-description{margin-top:10px;color:var(--muted);max-width:500px;font-size:15px}
+.section-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:26px 0 10px;font-size:13px;color:var(--muted)}
+.section-summary strong{font-size:17px;color:var(--section-accent)}
+.section-hero .progress{background:var(--section-line)}
+.section-hero .btn{margin-top:24px}
+.section-hero .small{max-width:540px}
+.section-page .section-title h2{display:flex;align-items:center;gap:10px;font-size:19px}
+.section-page .section-title h2::before{content:"";width:5px;height:19px;border-radius:5px;background:var(--section-accent);opacity:.75}
+.section-page .practice-lesson{border:1px solid var(--section-line);border-radius:20px;overflow:hidden;background:var(--card)}
+.section-page .practice-lesson .list-row{border:0;border-radius:0;background:transparent;min-height:96px}
+.section-page .practice-lesson .list-row:hover{background:var(--section-soft)}
+.section-page .lesson-list .block-icon:not(.green){color:var(--section-accent);background:var(--section-soft);border:1px solid var(--section-line)}
+.section-page .lesson-list .end{color:var(--section-accent);font-weight:650;flex-shrink:0}
+.section-page .practice-lesson .practice-button{border-radius:0;border-top:1px solid var(--section-line);font-size:12px;min-height:44px;padding:10px 14px}
+.section-page>article.card{border-color:var(--section-line)}
+.section-page .session-top>.icon-btn{color:var(--section-accent)}
+:root[data-theme="dark"] .section-page .btn:not(.secondary):not(.ghost):not(.danger){color:#182131}
+:root[data-theme="dark"] .section-page .option.selected:not(.correct):not(.wrong) .letter{color:#182131}
+
+@media(max-width:700px){
+  .block[data-section]{padding:17px 15px}
+  .block[data-section]::before{width:88px;height:88px;right:-36px;top:-32px}
+  .section-number{font-size:10px;letter-spacing:1px}
+  .section-hero{padding:23px 20px}
+  .section-hero-top{gap:10px;margin-bottom:20px}
+  .section-hero-top .block-icon{width:47px;height:47px;border-radius:16px}
+  .section-caption{font-size:9px;letter-spacing:1px}
+  .section-hero h1{font-size:29px;overflow-wrap:anywhere}
+  .section-description{font-size:14px}
+  .section-summary{font-size:12px;margin-top:22px}
+  .section-page .practice-lesson .list-row{padding:17px 14px;gap:10px}
+  .section-page .lesson-list .block-icon{width:38px;height:38px;border-radius:13px}
+  .section-page .lesson-list .end{font-size:11px;max-width:60px}
+}
