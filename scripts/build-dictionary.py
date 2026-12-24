@@ -25,6 +25,8 @@ for word, value in db.execute('select written_rep,trans_list from simple_transla
     meanings = list(dict.fromkeys(clean(s) for s in value.split(' | ')))
     dictionary[word] = '; '.join(meanings[:4])
 dictionary.update(overrides)
+learning = json.loads(subprocess.check_output(['node', '-e', "process.stdout.write(JSON.stringify(require('./vocabulary-data.js')))"], cwd=ROOT, encoding='utf-8'))
+dictionary.update({w['en']: w['ru'] for w in learning})
 irregular = {}
 for group in '''go went gone;take took taken;see saw seen;know knew known;give gave given;write wrote written;read read;make made;get got gotten;come came;find found;think thought;buy bought;bring brought;teach taught;catch caught;leave left;feel felt;keep kept;meet met;send sent;say said;pay paid;sell sold;tell told;hear heard;choose chose chosen;forget forgot forgotten;begin began begun;drink drank drunk;eat ate eaten;speak spoke spoken;break broke broken;drive drove driven;fly flew flown;grow grew grown;draw drew drawn;throw threw thrown;wear wore worn;win won;lose lost;build built;understand understood;run ran;sit sat;stand stood;hold held;lead led;sleep slept;fall fell fallen;rise rose risen;spend spent;mean meant;seek sought;fight fought;sing sang sung;swim swam swum;freeze froze frozen;become became;shake shook shaken;children child;men man;women woman;people person;feet foot;teeth tooth;mice mouse;better good;best good;worse bad;worst bad'''.split(';'):
     forms = group.split()
@@ -76,7 +78,7 @@ def resolve(word):
             return entries[word]
     return None
 
-for word in sorted(set(corpus) | set(overrides)):
+for word in sorted(set(corpus) | set(overrides) | {w['en'] for w in learning}):
     resolve(word)
 missing = {w:n for w,n in corpus.items() if w not in entries}
 output = '// Course subset adapted from WikDict / Wiktionary (CC BY-SA 4.0). See dictionary-LICENSE.html.\n'

@@ -27,6 +27,10 @@
     .lesson-theory{display:grid;gap:18px}.lesson-theory h2{font-size:18px;margin-bottom:8px}.lesson-theory p{overflow-wrap:anywhere}.lesson-example{border-left:3px solid var(--blue);padding:10px 14px;background:var(--blue-soft);border-radius:0 12px 12px 0}.lesson-example p+p{margin-top:5px}.lesson-pattern{padding:14px;background:var(--blue-soft);border-radius:12px;font-weight:650;overflow-wrap:anywhere}.lesson-list{display:grid;gap:12px}.lesson-list .list-row{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px}.lesson-list h3,.lesson-list .meta{white-space:normal;overflow-wrap:anywhere}.lesson-warning{padding:16px;border-radius:14px;background:var(--orange-soft)}.lesson-help{margin-top:16px;text-align:left}.lesson-help summary{min-height:44px;padding:10px 0;cursor:pointer}.lesson-help .lesson-theory{padding:16px 0}.result p{overflow-wrap:anywhere}.lesson-actions{display:grid;gap:12px;margin-top:22px}.lesson-label{margin-bottom:10px}.session-top .pill{flex-shrink:0}@media(max-width:700px){.lesson-list .end{font-size:12px;max-width:85px}.lesson-theory{gap:16px}.lesson-theory h1{font-size:25px}}
   </style>
   <link rel="stylesheet" href="./sections.css">
+  <link rel="stylesheet" href="./journey.css">
+  <script src="./dictionary.js" defer></script>
+  <script src="./vocabulary-data.js" defer></script>
+  <script src="./vocabulary.js" defer></script>
   <script src="./core.js" defer></script>
   <script src="./content.js" defer></script>
   <script src="./grammar.js" defer></script>
@@ -40,8 +44,11 @@
   <script src="./practice.js" defer></script>
   <script src="./speech.js" defer></script>
   <script src="./feedback.js" defer></script>
+  <script src="./phrase-source.js" defer></script>
+  <script src="./phrase-translations.js" defer></script>
+  <script src="./journey.js" defer></script>
+  <script src="./lexicon-ui.js" defer></script>
   <script src="./oduvan.js" defer></script>
-  <script src="./dictionary.js" defer></script>
   <script src="./translator.js" defer></script>
 </head>
 <body>
@@ -54,10 +61,11 @@
   <div id="oduvan-root"></div>
   <dialog id="confirm-dialog" aria-labelledby="confirm-title"><h2 id="confirm-title"></h2><p id="confirm-body"></p><div class="row"><button id="confirm-no" class="btn ghost">Отмена</button><button id="confirm-yes" class="btn">Продолжить</button></div></dialog>
   <input type="file" accept="application/json,.json" id="import-file" hidden>
+  <input type="file" accept="image/jpeg,image/png,image/webp" id="avatar-file" hidden>
   <script>
   window.addEventListener('DOMContentLoaded', () => {
     'use strict';
-    if (!window.EnglishCore || !window.EnglishCourse || !window.EnglishPractice || !window.EnglishSpeech || !window.EnglishFeedback) {
+    if (!window.EnglishCore || !window.EnglishCourse || !window.EnglishPractice || !window.EnglishSpeech || !window.EnglishFeedback || !window.EnglishVocabulary || !window.EnglishJourney || !window.EnglishLexiconUI || !window.EnglishPhraseTranslations) {
       document.getElementById('app').innerHTML = '<main class="app-shell"><h1>Не удалось загрузить приложение</h1><p>Обновите страницу с интернетом. При самостоятельном размещении загрузите все файлы курса из репозитория.</p></main>'; return;
     }
     const C = EnglishCore, { questions: Q, lessons: L, BLOCKS: B } = EnglishCourse, LEVELS = C.LEVELS;
@@ -110,6 +118,7 @@
     }
     let view = 'home', detail = null, levelFilter = state.level || 'A1', toastTimer, recognition = null, speechTimer;
     let installedPrompt = null, registration = null, confirmAction = null, finished = null, oduvan = null, translator = null;
+    let lexiconQuery='',lexiconOnly=false,lexiconPage=0,questOpen=false,lexiconDay=null,searchTimer;
     const media = matchMedia('(prefers-color-scheme: dark)');
     function applyTheme() {
       const theme = state.theme === 'system' ? (media.matches ? 'dark' : 'light') : state.theme;
@@ -142,7 +151,7 @@
     function header() {
       return `<header class="topbar row between"><div class="row brand"><span class="brand-mark">${icon('path')}</span><span>english<span style="color:var(--blue)">path</span><span class="tagline"> / МАЛЕНЬКИЕ ШАГИ. БОЛЬШОЙ МИР.</span></span></div><div class="row"><span class="pill orange">${icon('fire')} ${C.streak(state.activity)}</span><button class="icon-btn" data-action="nav" data-value="profile" aria-label="Открыть профиль">${icon('user')}</button></div></header>`;
     }
-    function nav() { return `<nav class="tabs" aria-label="Основная навигация">${[['home','home','Главная'],['learn','book','Обучение'],['profile','user','Профиль'],['review','repeat','Повторение']].map(([id,i,t])=>`<button class="tab ${view===id?'active':''}" data-action="nav" data-value="${id}" ${view===id?'aria-current="page"':''}>${icon(i)}<span>${t}</span>${id==='review'&&due().length?`<span class="count">${due().length}</span>`:''}</button>`).join('')}</nav>`; }
+    function nav() { return `<nav class="tabs" aria-label="Основная навигация">${[['home','home','Главная'],['learn','book','Обучение'],['profile','user','Профиль'],['review','repeat','Повторение'],['dictionary','text','Словарь']].map(([id,i,t])=>`<button class="tab ${view===id?'active':''}" data-action="nav" data-value="${id}" ${view===id?'aria-current="page"':''}>${icon(i)}<span>${t}</span>${id==='review'&&due().length?`<span class="count">${due().length}</span>`:''}</button>`).join('')}</nav>`; }
     function progressBar(p) { return `<div class="progress" role="progressbar" aria-label="Прогресс" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><span style="width:${p}%"></span></div>`; }
     function blockCard(b, level) {
       const qs=Q.filter(q=>q.block===b.id&&q.level===level), p=pct(qs), count=qs.filter(q=>state.records[q.id]?.credit===1).length;
@@ -184,17 +193,21 @@
     }
     function profile() {
       const s=stats(), p=pct(Q), w=weakness();
-      const achievements=[['spark','Первый шаг',s.clean>=1],['target','25 чистых',s.clean>=25],['fire','7 дней подряд',C.longestStreak(state.activity)>=7],['repeat','Снова уверен',s.reviews>=10],['book','100 заданий',new Set(state.history.filter(h=>h.mode!=='placement'&&h.mode!=='exam'&&h.correct).map(h=>h.id)).size>=100],['trophy','Экзамен сдан',LEVELS.some(examPassed)]];
       const days=Array.from({length:28},(_,i)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-27+i);return {day:C.localDay(d), count:state.activity[C.localDay(d)]||0};});
-      return `<div class="greeting"><span class="eyebrow muted">ВАЖЕН НЕ ИДЕАЛЬНЫЙ РЕЗУЛЬТАТ. ВАЖЕН ВАШ ПУТЬ.</span><h1 style="margin-top:12px">Мой прогресс</h1></div><div class="profile-head row"><span class="avatar">${esc(state.name?state.name[0].toUpperCase():'E')}</span><div class="grow"><h2>${esc(state.name||'Исследователь английского')}</h2><p class="small muted" style="margin-top:4px">${state.level?`Уровень ${state.level} · ${state.placement?'по результатам теста и экзаменов':'выбран самостоятельно'}`:'Уровень ещё не определён'}</p></div><span class="pill orange">${icon('fire')} ${C.streak(state.activity)} дн.</span></div>
+      return `<div class="greeting"><span class="eyebrow muted">ВАЖЕН НЕ ИДЕАЛЬНЫЙ РЕЗУЛЬТАТ. ВАЖЕН ВАШ ПУТЬ.</span><h1 style="margin-top:12px">Мой прогресс</h1></div>${EnglishJourney.profileHero(state)}
       <div class="two-col"><div class="stack"><section class="card"><div class="row between"><div><span class="eyebrow muted">ВСЕ УРОВНИ</span><h2 style="margin-top:8px">Ваши знания растут</h2><p class="small muted">${solved()} из ${Q.length} освоено хотя бы наполовину</p></div><div class="ring" style="--p:${p}"><strong>${p}%</strong></div></div><div class="stat-grid" style="margin-top:28px"><div><strong>${n(s.total)}</strong><p>ответов всего</p></div><div><strong>${n(s.clean)}</strong><p>верных без подсказки</p></div><div><strong>${n(s.hints)}</strong><p>попыток с подсказкой</p></div><div><strong>${n(s.reviews)}</strong><p>чистых перерешиваний</p></div><div><strong>${n(s.failed)}</strong><p>ошибочных ответов</p></div><div><strong>${Math.floor(state.seconds/60)} мин</strong><p>активного времени</p></div></div><p class="small muted" style="margin-top:17px">Статистика попыток включает экзамены, но не стартовый тест. Категории могут пересекаться.</p></section>
       <section class="card"><div class="row between"><h3>Ритм занятий</h3><span class="small muted">28 дней</span></div><div class="activity" role="img" aria-label="Ответы по дням за последние 28 дней: ${days.map(d=>`${d.day}: ${d.count}`).join(', ')}">${days.map(d=>`<span class="${d.count?'a'+Math.min(4,Math.ceil(d.count/4)):''}" title="${d.day}: ${d.count} ответов"></span>`).join('')}</div><div class="row between small muted"><span>${new Date(days[0].day+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}</span><span>Светлее — меньше · темнее — больше</span><span>Сегодня</span></div></section>
-      <section class="card"><h3>Маленькие победы</h3><div class="badges">${achievements.map(([i,t,ok])=>`<div class="badge ${ok?'earned':''}" aria-label="${t}: ${ok?'получено':'пока не получено'}">${icon(i)}${t}${ok?' ✓':''}</div>`).join('')}</div></section>
       <section class="card"><h3>Зоны роста</h3><p class="small muted" style="margin:8px 0 17px">Практика учитывает подсказки и ошибки, чтобы чаще предлагать нужные темы.</p>${w.slice(0,4).map(b=>`<div class="subtopic row"><span class="block-icon ${b.color}">${icon(b.icon)}</span><div class="grow"><strong>${b.title}</strong><p class="small muted">${b.weak} требуют закрепления · вес ошибок ${b.weight}</p></div></div>`).join('')||'<p class="info">Пока слабых мест нет. Продолжайте исследовать язык.</p>'}</section></div>
       <div class="stack"><section class="card"><h3>Прогресс по направлениям</h3>${B.map(b=>`<div style="margin-top:19px"><div class="row between small" style="margin-bottom:9px"><span>${b.title}</span><strong>${pct(Q.filter(q=>q.block===b.id))}%</strong></div>${progressBar(pct(Q.filter(q=>q.block===b.id)))}</div>`).join('')}</section>
       <section class="card"><h3>Настройки</h3><div class="field"><label for="profile-name">Как к вам обращаться?</label><input id="profile-name" maxlength="60" autocomplete="given-name" placeholder="Ваше имя" value="${esc(state.name)}"></div><div class="settings-row row between"><span class="grow">Оформление</span><select id="theme" aria-label="Тема оформления">${[['system','Как в системе'],['light','Светлая'],['dark','Тёмная']].map(([v,t])=>`<option value="${v}" ${v===state.theme?'selected':''}>${t}</option>`).join('')}</select></div><div class="settings-row row between"><span class="grow">Звуки ответа</span><button class="toggle ${state.sound?'on':''}" role="switch" aria-checked="${state.sound}" aria-label="Звуки ответа" data-action="sound"></button></div><div class="settings-row"><p class="small muted" style="margin-bottom:12px">Уровень — ориентир внутри курса, не официальный сертификат CEFR.</p><button class="btn secondary full" data-action="placement">${state.level?'Пройти тест заново':'Определить уровень'}</button><details><summary>Выбрать уровень самостоятельно</summary><p class="small muted">Это изменит рекомендации, но не удалит прогресс.</p><div class="chips">${LEVELS.map(l=>`<button class="chip" data-action="manual-level" data-value="${l}">${l}</button>`).join('')}</div></details></div><div class="stack" style="margin-top:17px"><button class="btn ghost full" data-action="export">${icon('download')} Экспортировать профиль</button><button class="btn ghost full" data-action="import">Импортировать профиль</button><button class="btn ghost full" data-action="history">История ответов</button><button class="btn danger full" data-action="reset">Сбросить все данные</button></div><p class="small muted" style="margin-top:18px">localStorage хранится только в этом браузере и на этом устройстве. iOS может очистить его при нехватке места. Регулярно экспортируйте резервную копию.</p></section>${installInfo()}</div></div>`;
     }
     let historyPage=0;
+    function dictionaryView(){
+      lexiconDay ||= C.localDay();
+      if(!state.vocabulary.days[lexiconDay]){EnglishVocabulary.ensureDay(state.vocabulary,lexiconDay,state.level||'A1');save();}
+      return EnglishLexiconUI.view(state,{query:lexiconQuery,only:lexiconOnly,page:lexiconPage,questOpen,day:lexiconDay});
+    }
+    function dictionaryResults(){if(view==='dictionary'&&$('dictionary-results'))$('dictionary-results').innerHTML=EnglishLexiconUI.results(state,lexiconQuery,lexiconOnly,lexiconPage);}
     function historyView() {
       const list=state.history.slice().reverse(), page=list.slice(historyPage*30,(historyPage+1)*30);
       return `<div class="back-heading row"><button class="icon-btn" data-action="nav" data-value="profile" aria-label="К профилю">${icon('back')}</button><h2>История ответов</h2></div><p class="small muted" style="margin-bottom:20px">Все ответы, подсказки и результаты сохранены локально. Всего: ${list.length}.</p><div class="list">${page.map(h=>{const q=byId[h.id];return `<article class="card"><div class="row between"><strong>${q.level} · ${block(q.block).title}</strong><span class="pill ${h.correct?'green':'orange'}">${h.correct?'Верно':'Ошибка'}</span></div><p class="small muted">${dateTime(h.at)} · ${esc(q.topic)} · подсказок: ${h.hints}</p><p class="history-answer">Ваш ответ: ${esc(h.answer)}</p><details><summary>Эталон и объяснение</summary><p class="history-answer">${esc(q.answer)}</p><p class="small muted">${esc(q.explanation)}</p></details></article>`;}).join('')||'<div class="empty">История появится после первого ответа.</div>'}</div><div class="row between" style="margin-top:20px"><button class="btn ghost" data-action="history-page" data-value="-1" ${historyPage?'':'disabled'}>Назад</button><span class="small muted">${historyPage+1} / ${Math.max(1,Math.ceil(list.length/30))}</span><button class="btn ghost" data-action="history-page" data-value="1" ${(historyPage+1)*30<list.length?'':'disabled'}>Дальше</button></div>`;
@@ -206,10 +219,15 @@
       oduvan?.sync(test?null:view==='session'&&state.session?current()?.lessonId:EnglishOduvan.GENERAL_CHAT_ID);
       if(view==='session'&&state.session) $('app').innerHTML=sessionView();
       else if(view==='finished'&&finished) $('app').innerHTML=`<main class="session-shell screen">${finishedView()}</main>`;
-      else { if(view==='session'||view==='finished') view='home'; const body=view==='learn'?learn():view==='review'?review():view==='profile'?profile():view==='history'?historyView():home(); $('app').innerHTML=`<div class="app-shell">${header()}<main class="screen" id="main">${body}</main></div>${nav()}`; }
+      else { if(view==='session'||view==='finished') view='home'; const body=view==='learn'?learn():view==='review'?review():view==='profile'?profile():view==='history'?historyView():view==='dictionary'?dictionaryView():home(); $('app').innerHTML=`<div class="app-shell">${header()}<main class="screen" id="main">${body}</main></div>${nav()}`; }
       const section=view==='learn'&&detail?detail:view==='session'&&state.session&&!test?current()?.block:view==='finished'&&finished?lessonById[finished.lessonId||finished.practiceFor]?.block:null;
       if(section){document.body.dataset.section=section;$('app').querySelector('main')?.classList.add('section-page');}
       else delete document.body.dataset.section;
+      if(view==='profile'){
+        const main=$('main');main.classList.add('profile-page');
+        main.insertAdjacentHTML('beforeend',EnglishJourney.rewards(state,L,Q,B));
+        $('profile-name').closest('.field').insertAdjacentHTML('afterend',EnglishJourney.avatarSettings(state));
+      }
       if(view==='finished'&&finished?.lessonId){
         const actions=$('app').querySelector('.lesson-actions');actions?.insertAdjacentHTML('afterbegin',practiceButton(lessonById[finished.lessonId]));
       }
@@ -334,12 +352,18 @@
       return `<section class="result ${r.correct?'':'fail'}" tabindex="-1" id="answer-result" aria-labelledby="result-heading">
         <h3 id="result-heading">${icon(r.correct?'check':'bulb')} ${r.correct?(s.hints?'Верно, с поддержкой':'Отлично! Всё верно.'):'Нужно исправить'}</h3>
         ${!r.correct?`<p><strong>Ваш ответ:</strong> ${esc(r.answer)}</p>`:''}
-        <p><strong>${r.correct?'Верный ответ':'Правильный вариант'}:</strong></p><p class="answer" lang="en">${esc(q.answer)}</p>
+         <p><strong>${r.correct?'Верный ответ':'Правильный вариант'}:</strong></p><p class="answer" lang="en">${esc(q.answer)}</p>
+         ${wholePhraseView(q)}
         ${!r.correct&&feedback.difference?`<p class="small">${esc(feedback.difference)}</p>`:''}
         <p><strong>Почему:</strong> ${esc(feedback.reason)}</p>
         <details class="lesson-help"><summary>Правило и примеры — подробнее</summary>${theoryContent(lesson)}</details>
         <p class="small">${test?(s.mode==='placement'?'Диагностика не отмечает тему пройденной.':'Ответ учтён в результате экзамена.'):(r.correct?(s.hints?'Засчитано 50%. Без помощи — 100%.':'Засчитано 100%. Повторение: '+new Date(state.records[q.id].due).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+'.'):'Вернёмся к заданию в повторении после завершения урока.')}</p>
         <button class="btn full" data-action="next">${s.mode!=='placement'&&s.index+1===s.ids.length?'Итоги занятия':'Дальше'} ${icon('arrow')}</button></section>`;
+    }
+    function wholePhraseView(q){
+      const en=EnglishPhraseSource(q),ru=en&&EnglishPhraseTranslations[en];
+      if(!en||!ru)return '';
+      return `<aside class="phrase-translation"><strong>${q.block==='reading'?'Перевод текста целиком':'Перевод всей фразы'}</strong><p lang="en">${esc(en)}</p><p lang="ru">${esc(ru)}</p><details data-no-translate><summary>О переводе</summary><p>Учебные пары и заранее подготовленный машинный перевод. В сложных фразах возможны неточности. Перевод не меняет оценку ответа. <a href="./translations-LICENSE.html" target="_blank" rel="noopener">Подробнее</a>.</p></details></aside>`;
     }
     function answerValue(s,q) {return q.type==='choice'?s.choice:q.type==='order'?s.tokens.map(id=>q.answer.split(' ')[id]).join(' '):s.answer.trim();}
     let audioContext=null;
@@ -450,15 +474,32 @@
       }catch(_){toast('Не удалось прочитать профиль. Нужен JSON-файл English Path версии 1.');}
     };
     $('app').addEventListener('input',e=>{
-      if(e.target.id==='profile-name'){state.name=e.target.value.slice(0,60);save();}
+      if(e.target.id==='profile-name'){state.name=e.target.value.slice(0,60);save();if($('profile-display-name'))$('profile-display-name').textContent=state.name||'Исследователь английского';}
+      if(e.target.id==='dictionary-search'){lexiconQuery=e.target.value.slice(0,100);lexiconPage=0;clearTimeout(searchTimer);searchTimer=setTimeout(dictionaryResults,100);}
+      if(e.target.id==='word-test-input'){const d=state.vocabulary.days[lexiconDay];if(d?.phase==='test'){d.draft=e.target.value.slice(0,100);save();const b=$('app').querySelector('[data-action=word-submit]');if(b)b.disabled=!d.draft.trim();}}
       if(e.target.id==='answer-input'&&state.session&&!state.session.result){recognition?.cancel();state.session.answer=e.target.value;save();const button=$('check-button');if(button)button.disabled=!hasAnswer(state.session,current());}
     });
-    $('app').addEventListener('change',e=>{if(e.target.id==='theme'){state.theme=e.target.value;applyTheme();save();}});
-    $('app').addEventListener('keydown',e=>{if(e.target.id==='answer-input'&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();checkAnswer();}});
+    $('app').addEventListener('change',e=>{if(e.target.id==='theme'){state.theme=e.target.value;applyTheme();save();}if(e.target.id==='dictionary-mastered'){lexiconOnly=e.target.checked;lexiconPage=0;dictionaryResults();}});
+    $('app').addEventListener('keydown',e=>{if(e.target.id==='answer-input'&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();checkAnswer();}if(e.target.id==='word-test-input'&&e.key==='Enter'){e.preventDefault();submitWord();}});
+    function submitWord(){const d=state.vocabulary.days[lexiconDay];if(!d||!EnglishVocabulary.submit(state.vocabulary,d,d.draft))return;state.activity[C.localDay()]=(state.activity[C.localDay()]||0)+1;save();render(false);if(d.phase==='test')$('word-test-input')?.focus({preventScroll:true});else $('main')?.scrollIntoView({block:'start'});}
+    $('avatar-file').onchange=async e=>{
+      const file=e.target.files[0];e.target.value='';if(!file)return;
+      if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024){toast('Выберите JPEG, PNG или WebP до 8 МБ.');return;}
+      const profileAtStart=state,url=URL.createObjectURL(file),image=new Image();
+      try{await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=url;});if(!image.width||!image.height||image.width*image.height>24000000)throw Error('large');const canvas=document.createElement('canvas');canvas.width=160;canvas.height=160;const ctx=canvas.getContext('2d');ctx.fillStyle='#e7ebf2';ctx.fillRect(0,0,160,160);const size=Math.min(image.width,image.height);ctx.drawImage(image,(image.width-size)/2,(image.height-size)/2,size,size,0,0,160,160);if(state!==profileAtStart)return;state.avatar=canvas.toDataURL('image/jpeg',.84);save();if(view==='profile')render(false);toast('Аватарка сохранена в профиле.');}catch(_){toast('Не удалось прочитать изображение. Попробуйте другую фотографию до 24 мегапикселей.');}finally{URL.revokeObjectURL(url);}
+    };
     $('app').addEventListener('click',async e=>{
       const target=e.target.closest('[data-action]');if(!target||target.disabled)return;
       const action=target.dataset.action,value=target.dataset.value;
-      if(action==='nav'){view=value;detail=null;render();return;}
+      if(action==='nav'){view=value;detail=null;if(value==='dictionary'){lexiconDay=C.localDay();questOpen=false;}render();return;}
+      if(action==='avatar-preset'&&Object.hasOwn(EnglishJourney.avatars,value)){state.avatar=value;save();render(false);return;}
+      if(action==='avatar-upload'){$('avatar-file').click();return;}
+      if(action==='dictionary-page'){lexiconPage=Number(value);dictionaryResults();$('dictionary-search')?.scrollIntoView({block:'start'});return;}
+      if(action==='word-open'){lexiconDay=C.localDay();questOpen=true;render();return;}
+      if(action==='word-back'){questOpen=false;render();return;}
+      if(action==='word-start'){if(EnglishVocabulary.startTest(state.vocabulary.days[lexiconDay])){questOpen=true;save();render();}return;}
+      if(action==='word-study'){const d=state.vocabulary.days[lexiconDay];if(d&&!d.completedAt){d.phase='study';d.answers=[];d.draft='';questOpen=true;save();render();}return;}
+      if(action==='word-submit'){submitWord();return;}
       if(action==='placement'){startPlacement();return;}
       if(action==='manual-level'){const run=()=>{state.level=value;state.placement=null;levelFilter=value;state.session=null;save();render();toast(`Рекомендуемый уровень — ${value}.`);};confirm('Изменить уровень?', 'Прогресс сохранится, но незавершённое занятие будет закрыто. Это самостоятельный выбор, не результат теста.',run);return;}
       if(action==='resume'){view='session';render();return;}

@@ -20,7 +20,7 @@
   function blank() {
     return { version: 1, name: '', level: null, theme: 'system', sound: false,
       records: {}, lessons: {}, chats: {}, assistantConsent: false, history: [], activity: {}, seconds: 0, exams: {}, session: null,
-      created: Date.now(), placement: null };
+      created: Date.now(), placement: null, avatar:'initial', vocabulary:{mastered:{},seen:{},days:{}} };
   }
   function recordAnswer(previous, correct, hints, now = Date.now()) {
     const p = previous || { credit: 0, stage: -1, attempts: 0, helped: 0, errors: 0, reviews: 0 };
@@ -68,7 +68,8 @@
   }
   function migrate(s) {
     // Additive migration: retain every legacy answer, draft and score.
-    return { ...s, lessons: s.lessons || {}, chats: s.chats || {}, assistantConsent: s.assistantConsent || false };
+    return { ...s, lessons: s.lessons || {}, chats: s.chats || {}, assistantConsent: s.assistantConsent || false,
+      avatar:s.avatar||'initial', vocabulary:s.vocabulary||{mastered:{},seen:{},days:{}} };
   }
   function learnedQuestions(questions, lessons, state) {
     const completed = new Set(lessons.filter(l => state.lessons?.[l.id]?.completedAt).map(l => l.id));
@@ -95,6 +96,8 @@
       !s.exams || typeof s.exams !== 'object' || Array.isArray(s.exams)) return false;
     const ids = new Set(questions.map(q => q.id));
     const lessonIds = lessons ? new Set(lessons.map(l => l.id)) : null;
+    if(s.avatar!==undefined&&(typeof s.avatar!=='string'||!(/^(initial|leaf|sun|moon|fox|owl|cat|whale|mountain|flower|planet|compass|book)$/.test(s.avatar)||s.avatar.length<=160000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(s.avatar))))return false;
+    if(s.vocabulary!==undefined){const V=typeof module!=='undefined'&&module.exports?require('./vocabulary.js'):root.EnglishVocabulary;if(!V||!V.validate(s.vocabulary))return false;}
     if (s.assistantConsent !== undefined && typeof s.assistantConsent !== 'boolean') return false;
     if (s.chats !== undefined) {
       if (!s.chats || typeof s.chats !== 'object' || Array.isArray(s.chats) || Object.keys(s.chats).length > 217) return false;

@@ -1,7 +1,7 @@
 'use strict';
-const CACHE = 'english-path-v2-lessons-section-palettes-2';
+const CACHE = 'english-path-v2-lessons-journey-dictionary-phrases-2';
 const FILES = ['./', './index.html', './content.js', './core.js', './grammar.js', './course-skills.js', './course.js', './situations-vocabulary.js', './situations-skills.js', './situations-reading.js', './situations-more.js', './situations.js', './practice.js', './speech.js', './feedback.js', './oduvan.js', './oduvan.css', './dictionary.js', './translator.js', './translator.css', './dictionary-LICENSE.html', './manifest.json',
-  './sections.css', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
+  './sections.css', './journey.css', './journey.js', './vocabulary-data.js', './vocabulary.js', './lexicon-ui.js', './phrase-source.js', './phrase-translations.js', './translations-LICENSE.html', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', event => {
   // A new worker must not combine fresh assets with still-fresh HTTP-cached HTML.
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(path => new Request(path, {cache:'reload'})))));
