@@ -71,6 +71,10 @@
         recallPrompt:'Соберите новую фразу из карточек. В этом браузере нет синтеза речи.'});
       else if(l.block==='sentences'||l.block==='dialogue'||(l.block==='writing'&&i%2===1)||(l.block==='grammar'&&i%4===1))
         Object.assign(q,{type:'order',prompt:s.dialogue?`${s.note} Соберите подходящую реплику из карточек.`:'Соберите новое предложение из карточек, применяя правило темы.',passage:undefined,answer:s.sentence});
+      // The lexical choice is given, not a scored hint: practise the verb form,
+      // rather than guess which of many grammatical actions the author chose.
+      if(q.type==='input'&&s.baseForm)Object.assign(q,{baseForm:s.baseForm,
+        prompt:`Поставьте глагол «${s.baseForm}» в нужную форму по правилу этой темы. Введите только пропуск.`});
       questions.push(q);(transfer?transferByLesson:byLesson)[l.id].push(q);
     });
   }

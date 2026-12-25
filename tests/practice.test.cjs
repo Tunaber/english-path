@@ -30,6 +30,25 @@ test('Generated gaps reconstruct the actual worked example, not invented grammat
     assert.ok(l.examples.some(e=>e.en===q.passage.replace('___',q.answer)),q.id);
   }
 });
+test('Present Simple gaps give the base verb in the unscored prompt instead of requiring a lexical guess',()=>{
+  const bank=[...P.byLesson['A1-rule-2'],...P.transferByLesson['A1-rule-2']];
+  const forms={swims:'swim',cooks:'cook',paints:'paint',dances:'dance',runs:'run',reads:'read',skates:'skate',sings:'sing',opens:'open',goes:'go'};
+  const gaps=bank.filter(q=>q.type==='input');assert.equal(gaps.length,24);
+  for(const q of gaps){
+    assert.equal(q.baseForm,forms[q.answer],q.id);
+    assert.ok(q.prompt.includes(`«${q.baseForm}»`),q.id);
+    assert.ok(q.prompt.includes('Введите только пропуск'),q.id);
+    assert.ok(C.accepts(q,q.answer),q.id);
+    assert.equal(C.accepts(q,q.baseForm),false,q.id);
+  }
+  const dance=bank.find(q=>q.id==='A1-rule-2-situation-v1-12');
+  assert.equal(dance.passage,'My cousin ___ every Sunday.');
+  assert.equal(dance.answer,'dances');assert.equal(dance.baseForm,'dance');
+  assert.ok(dance.prompt.includes('«dance»'));
+  assert.equal(C.accepts(dance,'works'),false,'A different verb is excluded only because dance is now explicitly given');
+  assert.equal(bank.filter(q=>q.transfer&&q.type==='input').length,6);
+  assert.ok(bank.filter(q=>q.type==='order').every(q=>!q.baseForm));
+});
 test('Old optional IDs and all their original questions, answers and explanations remain byte-for-byte compatible',()=>{
   const {createHash}=require('node:crypto');
   assert.equal(createHash('sha256').update(JSON.stringify(P.questions.slice(0,2180))).digest('hex'),'5ca6de91ac816bd0edb3d82071aa02965ef60690615cd1cb062f40a743001fc9');

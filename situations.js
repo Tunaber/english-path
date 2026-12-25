@@ -3,7 +3,7 @@
 (function(root){
   'use strict';
   const R={};
-  const f=(sentence,rows,note='')=>({sentence,rows:rows.split(';').map(row=>row.split('|')),note});
+  const f=(sentence,rows,note='',baseForm='')=>({sentence,rows:rows.split(';').map(row=>row.split('|')),note,baseForm});
   const put=(id,...frames)=>{R[id]=frames;};
   put('A1-rule-0',
     f('I [am] {0}.','at the station;in the garden;a mechanic;ready for lunch'),
@@ -16,10 +16,10 @@
     f('I saw a {0}. [The] {0} was red.','car;bag;hat;ball'),
     f('Please close [the] {0} next to you.','door;window;box;gate'));
   put('A1-rule-2',
-    f('My cousin [{0}] every Sunday.','swims;cooks;paints;dances'),
+    f('My cousin [{0}] every Sunday.','swims|swim;cooks|cook;paints|paint;dances|dance','','{1}'),
     f('We [{0}] after school.','play football;read comics;watch films;make dinner'),
-    f('The shop [opens] at {0}.','nine;ten;seven;eight'),
-    f('He [goes] to the {0} on Fridays.','market;park;pool;cinema'));
+    f('The shop [opens] at {0}.','nine;ten;seven;eight','','open'),
+    f('He [goes] to the {0} on Fridays.','market;park;pool;cinema','','go'));
   put('A1-rule-3',
     f('Our cat [does] not like {0}.','rain;noise;milk;water'),
     f('They [do] not work on {0}.','Sundays;Mondays;Tuesdays;Saturdays'),
@@ -325,7 +325,8 @@
       }
       const target=marked.match(/\[([^\]]+)\]/);
       if(!target)throw new Error('Missing target: '+marked);
-      out.push({sentence:marked.replace(/\[([^\]]+)\]/g,'$1'),passage:marked.replace(/\[([^\]]+)\]/g,'___'),answer:target[1],note:frame.note,dialogue:!!frame.dialogue});
+      out.push({sentence:marked.replace(/\[([^\]]+)\]/g,'$1'),passage:marked.replace(/\[([^\]]+)\]/g,'___'),answer:target[1],note:frame.note,dialogue:!!frame.dialogue,
+        ...(frame.baseForm?{baseForm:substitute(frame.baseForm)}:{})});
     }
     return out;
   }

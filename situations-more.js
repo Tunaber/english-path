@@ -6,7 +6,7 @@
   const put=(id,...columns)=>{rows[id]=columns.map(s=>s.split(';').map(r=>r.split('|')));};
   put('A1-rule-0','a student;in the kitchen;very tired;twenty years old','bank;library;door;post office','cups;spoons;floors;hands','sister;mother;grandfather;aunt');
   put('A1-rule-1','apple;onion;interesting book;unusual painting','green scarf;small camera;yellow umbrella;big suitcase','van;bike;chair;cup','drawer;fridge;cupboard;book');
-  put('A1-rule-2','runs;reads;skates;sings','play chess;study English;ride bikes;walk home','six;eleven;five;twelve','library;gym;bank;bookshop');
+  put('A1-rule-2','runs|run;reads|read;skates|skate;sings|sing','play chess;study English;ride bikes;walk home','six;eleven;five;twelve','library;gym;bank;bookshop');
   put('A1-rule-3','snow;music;fish;cheese','Wednesdays;Thursdays;Fridays;weekends','fish;pasta;bread;chicken','pen;bag;phone;chair');
   put('A1-rule-4','sister;brother;uncle;grandfather','children;neighbours;classmates;brothers','Wednesdays;Thursdays;Saturdays;weekends','rice;soup;cheese;water');
   put('A1-rule-5','bowl;pan;pot;basket','newspaper;key;pen;apple','bench;cupboard;table;shelf','spoons;forks;pans;pots');
